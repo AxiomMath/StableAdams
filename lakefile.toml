@@ -1,0 +1,30 @@
+name = "stable_adams"
+defaultTargets = ["StableAdams", "StableAdamsChallenge", "StableAdamsSolution"]
+leanOptions = [
+  ["autoImplicit", false],
+  ["relaxedAutoImplicit", false],
+  ["backward.privateInPublic", true],
+  ["backward.privateInPublic.warn", false],
+]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti.git"
+rev = "bc3b7b051c936689ba4d26de07ba80eda62da3b4"
+
+[[lean_lib]]
+name = "StableAdams"
+globs = ["StableAdams", "StableAdams.+"]
+
+[[lean_lib]]
+name = "StableAdamsChallenge"
+srcDir = "Challenge"
+
+[[lean_lib]]
+name = "StableAdamsSolution"
+srcDir = "Solution"
