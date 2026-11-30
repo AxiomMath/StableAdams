@@ -30,7 +30,7 @@ $$
 \underline{J}_q : \underline{ku}_{h\psi^q} \longrightarrow \mathrm{pic}^{ev}\, \mathbb{S}_{(p)}
 $$
 
-from the homotopy coequalizer of the action of $\psi^q$ on $\underline{ku}_{(p)}$,
+from the homotopy coequalizer of the action of $\psi^q$ on $\underline{ku}_{(p)}$ ,
 and $\underline{J}_q$ sends a generator of $\pi_1(\underline{ku}_{h\psi^q}) = \mathbb{Z}$
 to $q \in \mathbb{Z}_{(p)}^{\times} = \pi_1(\mathrm{pic}^{ev}\, \mathbb{S}_{(p)})$.
 
