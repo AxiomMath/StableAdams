@@ -2,11 +2,7 @@
 
 # The p-local Stable Adams Conjecture
 
-This is a Lean formalization of Theorem 5.12 of *The $p$-local stable Adams conjecture*
-by Nitu Kitchloo.
-
-Dean Cureton directed the formalization at Axiom Math. AI agents wrote the proofs
-and the Lean code, following the argument of the paper.
+This is a Lean formalization of Theorem 5.12 of *The $p$-local stable Adams conjecture* by Nitya Kitchloo.
 
 ## Main Result
 
@@ -23,22 +19,17 @@ $$
 \underline{J} : \underline{ku}_{(p)} \longrightarrow \mathrm{pic}^{ev}\, \mathbb{S}_{(p)}
 $$
 
-that is invariant under precomposition with the Adams operation $\psi^q$. More
-precisely, $\underline{J}$ factors through a map
+that is invariant under precomposition with the Adams operation $\psi^q$. More precisely, $\underline{J}$ admits a canonical factorization through a map
 
 $$
 \underline{J}_q : \underline{ku}_{h\psi^q} \longrightarrow \mathrm{pic}^{ev}\, \mathbb{S}_{(p)}
 $$
 
-from the homotopy coequalizer of the action of $\psi^q$ on $\underline{ku}_{(p)}$,
-and $\underline{J}_q$ sends a generator of $\pi_1(\underline{ku}_{h\psi^q}) = \mathbb{Z}$
-to $q \in \mathbb{Z}_{(p)}^{\times} = \pi_1(\mathrm{pic}^{ev}\, \mathbb{S}_{(p)})$.
+from the homotopy coequalizer of the action of $\psi^q$ on $\underline{ku}_{(p)}$, and $\underline{J}_q$ sends a generator of $\pi_1(\underline{ku}_{h\psi^q}) = \mathbb{Z}$ to $q \in \mathbb{Z}_{(p)}^{\times} = \pi_1(\mathrm{pic}^{ev}\, \mathbb{S}_{(p)})$.
 
-The formal proof uses only Lean's three standard axioms: `propext`,
-`Quot.sound`, and `Classical.choice`.
+The formal proof uses only Lean's three standard axioms: `propext`, `Quot.sound`, and `Classical.choice`.
 
-See [§Formal Challenge](#formal-challenge) for the formal statement and
-verification instructions.
+See [§Formal Challenge](#formal-challenge) for the formal statement and verification instructions.
 
 ## Dependencies
 
@@ -49,36 +40,26 @@ This project depends on:
 
 It also includes code adapted from Mathlib, Tau Ceti and:
 
-* [jzxia/WhiteheadTheorem](https://github.com/jzxia/WhiteheadTheorem), by way of
-  [Vilin97/lean-pool](https://github.com/Vilin97/lean-pool):
-  cubes, cofibrations and CW complexes.
-* [Vilin97/homotopy-groups-lean](https://github.com/Vilin97/homotopy-groups-lean):
-  relative homotopy groups.
-* [SauersML/group-approximation](https://github.com/SauersML/group-approximation):
-  projections and $K_0$.
-* A Lean formalization of parts of the Stacks Project: hypercoverings and
-  coskeleta.
-* Files by Jeffrey Li on the Eilenberg–Zilber theorem, and by Chris Elliott
-  (Resolution) on convergent power series and Weierstrass preparation.
+* [jzxia/WhiteheadTheorem](https://github.com/jzxia/WhiteheadTheorem), by way of [Vilin97/lean-pool](https://github.com/Vilin97/lean-pool): cubes, cofibrations and CW complexes.
+* [Vilin97/homotopy-groups-lean](https://github.com/Vilin97/homotopy-groups-lean): relative homotopy groups.
+* [SauersML/group-approximation](https://github.com/SauersML/group-approximation): projections and $K_0$.
+* A Lean formalization of parts of the Stacks Project: hypercoverings and coskeleta.
+* Files by Jeffrey Li on the Eilenberg–Zilber theorem, and by Chris Elliott (Resolution) on convergent power series and Weierstrass preparation.
 
 The original copyright and author notices are kept in the source files.
 
 ## Formal Challenge
 
-[Challenge/StableAdamsChallenge.lean](Challenge/StableAdamsChallenge.lean)
-states the theorem in full as `StableAdams.main`, with a guide to every
-constant in the statement.
-[Solution/StableAdamsSolution.lean](Solution/StableAdamsSolution.lean) proves
-it, using the library's [main theorem](StableAdams/Main.lean).
+[Challenge/StableAdamsChallenge.lean](Challenge/StableAdamsChallenge.lean) states the theorem as `StableAdams.main`, with one clause for each part of Theorem 5.12:
 
-The spectra and maps of the statement are constructed in this library, not in
-Mathlib, so the challenge file imports their definitions. Checking the
-statement means reading the challenge file and the definitions it lists. For
-each pair of primes $p \neq q$ the statement has nine clauses. Three are the
-assertions of the theorem. The other six relate the maps and spectra in it to
-the classical $J$ on $\mathbb{Z} \times BU_{(p)}$, the even Picard spectrum,
-and the Adams operation; two of them hold by definition, and the challenge
-file says which.
+1. $\underline{J}$ lifts the classical $J$. As in the proof in the paper, this is stated rank by rank: on the classifying space of rank $n$, the zero space of $\underline{J}$ is the unstable $J$ of rank $n$.
+2. $\underline{J}$ is invariant under $\psi^q$ and factors through $\underline{J}_q$.
+3. $\pi_1(\underline{ku}_{h\psi^q}) = \mathbb{Z}$, with a named generator.
+4. $\underline{J}_q$ sends that generator to $q$.
+
+The Adams operation is defined on one model of $\underline{ku}_{(p)}$ and $\underline{J}$ on another, so a further clause says that the two models can be compared. A second theorem, `StableAdams.namedObjects`, identifies the target of $\underline{J}$ with the even Picard spectrum and shows that $\psi^q$ acts on $\pi_{2n}(\underline{ku}_{(p)})$ by $q^n$. [Solution/StableAdamsSolution.lean](Solution/StableAdamsSolution.lean) proves both theorems.
+
+The spectra and maps in the statement are constructed in this library, not in Mathlib. The end of the challenge file lists them and says what the statement does and does not assert, and [StableAdams/StatementChecks.lean](StableAdams/StatementChecks.lean) proves that they are not degenerate.
 
 To build:
 
@@ -93,5 +74,4 @@ To run comparator:
 lake comparator --config comparator.json
 ```
 
-Comparator replays the whole proof in the kernel on one core, which takes
-about an hour and forty minutes.
+Comparator replays the whole proof in the kernel on one core, which takes about an hour and forty minutes.

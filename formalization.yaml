@@ -4,14 +4,7 @@ version: "v0.4"
 project:
   name: "The p-local stable Adams conjecture"
   description: >-
-    A Lean formalization of Theorem 5.12 of The p-local stable Adams conjecture
-    by Nitu Kitchloo: for primes p and q with p different from q, the classical
-    p-local J-homomorphism from Z x BU_(p) to the even Picard space of the
-    p-local sphere lifts to a stable map from ku_(p) to the even Picard
-    spectrum that is invariant under the Adams operation psi^q. The lift
-    factors through the homotopy coequalizer of psi^q on ku_(p), and the
-    factorization sends a generator of pi_1 to q. This repository contains the
-    substantive Lean development, including its Challenge and Solution.
+    A Lean formalization of Theorem 5.12 of The p-local stable Adams conjecture by Nitya Kitchloo: for primes p and q with p different from q, the classical p-local J-homomorphism from Z x BU_(p) to the even Picard space of the p-local sphere lifts to a stable map from ku_(p) to the even Picard spectrum that is invariant under the Adams operation psi^q. The lift factors through the homotopy coequalizer of psi^q on ku_(p), and the factorization sends a generator of pi_1 to q. This repository contains the substantive Lean development, including its Challenge and Solution.
   authors: ["Dean Cureton"]
   responsible_maintainers: ["Dean Cureton"]
   license: "Apache-2.0"
@@ -24,49 +17,34 @@ repository:
 
 sources:
   - title: "The p-local stable Adams conjecture"
-    authors: ["Nitu Kitchloo"]
+    authors: ["Nitya Kitchloo"]
     type: "paper"
     relationship: "formalizes"
     location: "Theorem 5.12 (label PLAC)"
     note: >-
-      The formal proof follows the argument of the manuscript. The compared
-      theorem formalizes Theorem 5.12.
+      The formal proof follows the argument of the manuscript. The compared theorem formalizes Theorem 5.12.
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-
-      Pinned in lake-manifest.json. A few files reproduce private Mathlib
-      lemmas, with attribution in the source files.
+      Pinned in lake-manifest.json. A few files reproduce private Mathlib lemmas, with attribution in the source files.
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
     note: >-
-      A pinned dependency at bc3b7b051c936689ba4d26de07ba80eda62da3b4. Twenty
-      library files also carry Tau Ceti copyright notices; they are adapted
-      from Tau Ceti sources, six of them from revision
-      da4d8dc48847cea93910477b85cf0cd427f169b3. Original Apache-2.0 copyright
-      and author notices are retained in the source files.
+      A pinned dependency at bc3b7b051c936689ba4d26de07ba80eda62da3b4. Twenty library files also carry Tau Ceti copyright notices; they are adapted from Tau Ceti sources, six of them from revision da4d8dc48847cea93910477b85cf0cd427f169b3. Original Apache-2.0 copyright and author notices are retained in the source files.
   - id: "https://github.com/jzxia/WhiteheadTheorem"
     relationship: "builds-on"
     note: >-
-      Adapted source by Jiazhen Xia, obtained by way of
-      https://github.com/Vilin97/lean-pool, supplies cubes, cofibrations and
-      CW complexes. Original Apache-2.0 notices and the upstream paths are
-      recorded in the source files. This is source reuse, not a declared Lake
-      package dependency.
+      Adapted source by Jiazhen Xia, obtained by way of https://github.com/Vilin97/lean-pool, supplies cubes, cofibrations and CW complexes. Original Apache-2.0 notices and the upstream paths are recorded in the source files. This is source reuse, not a declared Lake package dependency.
   - id: "https://github.com/Vilin97/homotopy-groups-lean"
     relationship: "builds-on"
     note: >-
-      Adapted source by Vasily Ilin from revision
-      c66523531ff172d7f41913d94e56921e790a1b47 supplies relative homotopy
-      groups. This is source reuse, not a declared Lake package dependency.
+      Adapted source by Vasily Ilin from revision c66523531ff172d7f41913d94e56921e790a1b47 supplies relative homotopy groups. This is source reuse, not a declared Lake package dependency.
   - id: "https://github.com/SauersML/group-approximation"
     relationship: "builds-on"
     note: >-
-      Adapted source from revision f541c13486b24a4986380f16f97e6b61ee4da55f
-      supplies projections and K_0. Upstream paths and hashes are recorded in
-      the source files. This is source reuse, not a declared Lake package
-      dependency.
+      Adapted source from revision f541c13486b24a4986380f16f97e6b61ee4da55f supplies projections and K_0. Upstream paths and hashes are recorded in the source files. This is source reuse, not a declared Lake package dependency.
 
 classification:
   arxiv: ["math.AT"]
@@ -74,10 +52,7 @@ classification:
 
 status:
   scope: >-
-    StableAdams.main states Theorem 5.12 (labelled PLAC in the manuscript)
-    for all primes p and q with p different from q. The full default build passes for all library modules,
-    the Challenge, and the Solution, admitting only the three standard axioms.
-    The sorry counts below exclude the intentional Challenge placeholder.
+    StableAdams.main states Theorem 5.12 (labelled PLAC in the manuscript) for all primes p and q with p different from q. StableAdams.namedObjects identifies the target of J and the Adams operation with those of the manuscript. The full default build passes for all library modules, the Challenge, and the Solution, admitting only the three standard axioms. The sorry counts below exclude the intentional Challenge placeholders.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
@@ -87,72 +62,32 @@ status:
       sorry_count: 0
       axioms: ["propext", "Quot.sound", "Classical.choice"]
       comparator_config: "comparator.json"
+    - declaration: "StableAdams.namedObjects"
+      file: "Solution/StableAdamsSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
 
 automation:
   methods:
     - method: "manual"
       tool_setup: >-
-        Dean Cureton directed the formalization and the preparation of this
-        repository, and maintains it.
+        Dean Cureton directed the formalization and the preparation of this repository, and maintains it.
     - method: "agent"
-      models: ["claude-fable-5-2", "claude-opus-5-5", "gpt-6-2-astra", "gpt-6-2-sol"]
+      framework: "AxiomProver"
       tool_setup: >-
-        Sixteen agents, four per model, worked in parallel in separate
-        checkouts with a shared board for claiming work and no coordinating
-        agent. They published to a shared branch that was rebuilt on every
-        commit.
-      cost:
-        hardware: "One 192-core machine"
+        Axiom Math's AI system generated the proofs and Lean formalization under Dean Cureton's direction.
   notes: >-
-    AI agents generated the proofs and the Lean formalization under human
-    direction. Further AI-assisted work covered pruning to the dependency
-    closure of the final theorem, the port to the pinned Lean and Mathlib
-    versions, reorganization and renaming of the library, and documentation.
+    AxiomProver generated the proofs and Lean formalization under human direction. Dean Cureton is responsible for this formalization repository.
 
 fidelity:
   divergences: >-
-    The canonical statement is Challenge/StableAdamsChallenge.lean, which
-    writes the theorem out in full and lists every library constant in it. It
-    is the unfolding of
-    StableAdams.PLocalStableAdamsConjecture.StableAdamsConjecture, defined in
-    StableAdams/AlgebraicTopology/AdamsConjecture/Statement.lean. The statement
-    names its maps: stableJ from ku_(p) to pic^ev S_(p) in the stable homotopy
-    category, and homotopyOrbitJ from the homotopy coequalizer of psi^q. Three
-    clauses are the assertions of Theorem 5.12: stableJ is invariant under
-    psi^q, homotopyOrbitJ restricts to stableJ along the map to the
-    coequalizer, and homotopyOrbitJ sends a named class of pi_1 to q. That
-    this class generates pi_1 is a separate theorem of the library,
-    kuOrbitRankEquivClosed_generator, and is not part of the compared
-    statement. Six more clauses relate the objects to the classical ones: in
-    each rank the classifier classifies the localized compactified Borel
-    bundle; the model of pic^ev S_(p) is stably equivalent to the even Picard
-    spectrum; the derived zero space of stableJ restricts to the unstable J in
-    each rank and is the map classicalJ on Z x BU_(p); the identification of
-    the zero space of ku_(p) with Z x BU_(p) is rank and stable class on each
-    summand; and psi^q acts on pi_2n of ku_(p) by q^n. The clause about
-    classicalJ and the clause about the identification hold by unfolding
-    definitions, so their content is carried by those definitions. The clauses
-    that depend on the comparison between the fracture model and the localized
-    topological model are asserted for every such comparison, and one is
-    shown to exist. psi^q acts on ku_(p) only in the stable homotopy category,
-    through such a comparison. The spectra and maps of the statement are
-    constructed in this library and not in Mathlib, so the Challenge imports
-    6095 library modules. The proof departs from the manuscript at some
-    intermediate steps, by a change of model or by replacing an intermediate
-    assertion. These departures were recorded during development and are not
-    part of this repository.
+    The canonical statement is Challenge/StableAdamsChallenge.lean. StableAdams.main has one clause for each part of Theorem 5.12: J lifts the classical J from Z x BU_(p) to Pic^ev S_(p); J is invariant under psi^q and factors through a map J_q from the homotopy orbits of psi^q; pi_1 of the homotopy orbits is Z, with a named generator; and J_q sends that generator to q. StableAdams.namedObjects identifies the target of J with the even Picard spectrum of the p-local sphere and shows that psi^q acts on pi_2n(ku_(p)) by q^n. The statement differs from the manuscript as follows. The lift of the classical J is stated rank by rank, on the classifying space of each rank n, as in the proof in the manuscript; the identification of the zero space of ku_(p) with Z x BU_(p) as a group completion is not stated. psi^q is defined on one model of ku_(p) and J on another; the clauses involving psi^q hold for every comparison of the two models, and one is shown to exist. The statement asserts a factorization through a named map J_q, not that the factorization is canonical. The identification of pi_1(pic^ev S_(p)) with the units of Z_(p) fixes one of two conventions, which differ by inversion. The spectra and maps of the statement are constructed in this library, not in Mathlib, so their meaning rests on their definitions; the Challenge lists them, and StableAdams/StatementChecks.lean proves that they are not degenerate. The proof departs from the manuscript at some intermediate steps, by a change of model or by replacing an intermediate assertion. These departures were recorded during development and are not part of this repository.
 
 review:
   status: "agent-reviewed"
   notes: >-
-    Agent review and the full default build cover this checkpoint. Agents
-    compared the Challenge statement with Theorem 5.12 of the manuscript. This
-    does not establish line-by-line correspondence between the informal and
-    formal proofs.
+    Agent review and the full default build cover this checkpoint. Agents compared the Challenge statement with Theorem 5.12 of the manuscript.
 
 acknowledgements: >-
-  The library includes Lean files by Jeffrey Li on the Eilenberg-Zilber
-  theorem, by Chris Elliott (Resolution) on convergent power series and
-  Weierstrass preparation, and files ported from a Lean formalization of parts
-  of the Stacks Project, all under Apache-2.0 with their notices retained in
-  the source files.
+  The library includes Lean files by Jeffrey Li on the Eilenberg-Zilber theorem, by Chris Elliott (Resolution) on convergent power series and Weierstrass preparation, and files ported from a Lean formalization of parts of the Stacks Project, all under Apache-2.0 with their notices retained in the source files.
