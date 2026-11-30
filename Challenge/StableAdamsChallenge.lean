@@ -208,9 +208,15 @@ it is the right leg of `mayToEvenPicardHo p`.
   (`frameBaseJ_eq_zeroMayClassifierGrade`).
 * In clause 2, invariance follows from the factorization (`homotopyOrbitInclusionOfIso_adams`), and
   it also holds with any self-equivalence of the fracture model in place of
-  `fractureAdamsOperation p q`, by naturality of the classifier, as in the paper. The statement
-  asserts the factorization through the named map `homotopyOrbitJ`; that this factorization is
-  canonical is a property of its construction and is not stated.
+  `fractureAdamsOperation p q`, by naturality of the classifier, as in the paper.
+* `homotopyOrbitJ` is the paper's canonical factorization by construction. On the rigid-bar
+  `Γ`-space of the fracture model, the classifier is invariant under the Adams map as an equation of
+  maps of `Γ`-spaces (`original_rf_may_classifier_adams`,
+  `AdamsConjecture/JClassifier/AdamsInvariance.lean`), and `homotopyOrbitJ` is the map that this
+  strict invariance induces on the homotopy coequalizer (`endomorphismDerivedInvariant`, used in
+  `homotopyOrbitMayClassifier`, `AdamsConjecture/AdamsOrbit/Classifier.lean`), followed by
+  `mayToEvenPicardHo p`. Canonicity is not a separate clause: in the stable homotopy category a
+  factorization through a homotopy coequalizer is not unique, so it cannot be stated as uniqueness.
 * Clauses 3 and 4 are the last sentence of the theorem: `π₁(ku_{hψ^q}) ≅ ℤ` with the class
   `homotopyOrbitPiOneGenerator` as a generator, and `J_q` sends that class to `q`. The coordinate
   `picardPiOneUnitCoordinate` fixes one of the two natural identifications of `π₁(pic^ev S_(p))` with
