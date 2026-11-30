@@ -77,8 +77,8 @@ theorem placClassicalUnary_markedLine_toLocalBU (e : sourceComparison p q)
       placUnaryRFGradeEntrance (classicalGL p) J :=
     (Iso.inv_comp_eq v).2 hv.symm
   refine ⟨w ≪≫ v.symm,?_⟩
-  change (w.hom ≫ v.inv) ≫ placUnaryRFGradeEntrance _ J ≫ derivedZeroSpace.map (fractureToKuIso p q e).hom ≫ _ = _
-  simp only [fractureToKuIso,kuIsoLocalizedBGL,Iso.trans_hom,Iso.symm_hom,Iso.trans_inv,Iso.symm_inv,Functor.map_comp]
+  change (w.hom ≫ v.inv) ≫ placUnaryRFGradeEntrance _ J ≫ derivedZeroSpace.map (fractureToKuIsoOfRow p q e).hom ≫ _ = _
+  simp only [fractureToKuIsoOfRow,kuIsoLocalizedBGL,Iso.trans_hom,Iso.symm_hom,Iso.trans_inv,Iso.symm_inv,Functor.map_comp]
   simp only [Category.assoc]
   rw [← Category.assoc (placUnaryRFGradeEntrance _ J),← Category.assoc v.inv,hv',
     ← Category.assoc w.hom,hη]

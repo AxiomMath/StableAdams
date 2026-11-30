@@ -26,7 +26,7 @@ variable (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
 /-- The actual geometric projective torus classifier into the realized even Picard space. -/
 def placProjectiveLinePicardClassifier :
     C(Torus (realPower q), SSet.toTop.obj (StableAdams.EvenPicardSpectrum.evenPicardSpace p)) :=
-  (realizedSpectrumMap (placStrictCylinderClassifier p q (fractureToKuIso p q e) hpq)).comp
+  (realizedSpectrumMap (placStrictCylinderClassifier p q (fractureToKuIsoOfRow p q e) hpq)).comp
     (placProjectiveTorusToStrictCylinderZero p q hpq e he)
 
 variable (x : placProjectiveSingular _⦋0⦌)

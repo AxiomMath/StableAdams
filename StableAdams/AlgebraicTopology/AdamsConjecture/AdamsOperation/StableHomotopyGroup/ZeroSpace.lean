@@ -22,7 +22,7 @@ local notation "Bcl" => PLoc.componentwisePLocalization p (glDiskRigidSections (
 /-- The fracture Adams endomorphism on the whole localized virtual unitary space. -/
 noncomputable def placLocalBUAdams
     (e : Ho.obj ((reedyZeroSection Bfrac).nabla : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bcl).nabla : Spectrum.{1})) :=
-  (kuZeroSpaceIso p).inv ≫ derivedZeroSpace.map (hoConjugate (fractureAdamsOperation p q) (fractureToKuIso p q e)) ≫
+  (kuZeroSpaceIso p).inv ≫ derivedZeroSpace.map (hoConjugate (fractureAdamsOperation p q) (fractureToKuIsoOfRow p q e)) ≫
     (kuZeroSpaceIso p).hom
 
 end StableAdams.PLocalStableAdamsConjecture

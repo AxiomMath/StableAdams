@@ -249,4 +249,37 @@ theorem stableMayClassifier_zigzag {Bpre Bpre' : RigSObj.{1}}
     change (e.hom ≫ e'.hom) ≫ _ = _
     rw [Category.assoc, hc', hc]
 
+/-! ## Naturality of the classifier along every zigzag -/
+
+/-- Every zigzag of zero-section isomorphisms transports sectioning. -/
+theorem IsZeroSectionZigzag.isSectioned_iff {A B : RigSObj.{1}} {e} (h : IsZeroSectionZigzag A B e)
+    (X : SmashPow.PtSSet.{1}) : IsSectioned X (RF.obj A) ↔ IsSectioned X (RF.obj B) := by
+  induction h with
+  | rel g hg => exact replaced_isSectioned_iff g hg X
+  | refl A => exact Iff.rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih jk => exact ih.trans jk
+
+/-- The classifier on literal zero-section spectra is natural along **every** zigzag, not only
+along one chosen composite. -/
+theorem stableMayClassifier_zigzag_all {A B : RigSObj.{1}} {e} (h : IsZeroSectionZigzag A B e)
+    (X : SmashPow.PtSSet.{1}) :
+    ∀ (hA : IsSectioned X (RF.obj A)) (hB : IsSectioned X (RF.obj B)),
+      e.hom ≫ stableMayClassifier B X hB = stableMayClassifier A X hA := by
+  induction h with
+  | rel g hg =>
+    intro hA hB
+    exact stableMayClassifier_natural g X hA hB (isEquiv_RF_map hg)
+  | refl A =>
+    intro hA hB
+    exact Category.id_comp _
+  | symm _ ih =>
+    intro hA hB
+    rw [← ih hB hA, Iso.symm_hom, Iso.inv_hom_id_assoc]
+  | trans hab _ ih jk =>
+    intro hA hC
+    have hB := (hab.isSectioned_iff X).1 hA
+    change (_ ≫ _) ≫ _ = _
+    rw [Category.assoc, jk hB hC, ih hA hB]
+
 end StableAdams.PLocalStableAdamsConjecture

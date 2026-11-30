@@ -13,6 +13,8 @@ import StableAdams.AlgebraicTopology.GammaSpace.RigidSection.ReedyReplacement.Un
 import StableAdams.AlgebraicTopology.AdamsConjecture.FractureSquare.SectionedFibration.QuotientUnit
 import StableAdams.AlgebraicTopology.SphericalFibration.SectionedFibration.Transfer.ZeroGrade
 import StableAdams.AlgebraicTopology.AdamsConjecture.ClassicalJ.LevelOne
+public import StableAdams.AlgebraicTopology.AdamsConjecture.LocalizedBGL.ZeroSection.LocalizedZigzagSpan
+import StableAdams.AlgebraicTopology.AdamsConjecture.ClassicalJ.CompactifiedGL
 import StableAdams.AlgebraicTopology.AdamsConjecture.FractureSquare.SectionedFibration.LocalizedBGL
 import StableAdams.AlgebraicTopology.AdamsConjecture.FractureSquare.SectionedFibration.ReedyReplacement
 import StableAdams.Tactic.Extensions
@@ -140,14 +142,36 @@ theorem localizedBorelDiagram_rf_zero :
         (isEquiv_ηR (componentwisePLocalization p A) 1 zeroGrade T)⟩
   exact .trans _ _ _ (.symm _ _ (.rel _ _ fromRigid)) (.trans _ _ _ (.rel _ _ middle) (.rel _ _ toRF))
 
-/-- **The rank-`J` sectioned fibration of the topological model is the `p`-localized compactified
-Borel bundle**, section included. -/
+/-- The rank-`J` sectioned fibration of the `p`-localized analytic `(𝒟, GL)` row is the
+`p`-localized compactified Borel bundle, section included. -/
 theorem localizedBorelDiagram_rf :
     SectionedDiagramZigzag (localizedBorelDiagram p J) ((RF.obj ClassicalRow).X.sec 1 J) := by
   by_cases hzero : J = zv (FinPt.of 1)
   · subst J
     exact localizedBorelDiagram_rf_zero p
   · exact localizedBorelDiagram_rf_pos p J hzero
+
+/-- The map of rank-`J` sectioned diagrams induced by a map of `Γ`-spaces with rigid sections. -/
+private def sectionMap {A B : RigSObj.{1}} (f : A ⟶ B) (J : Vec 1) : A.X.sec 1 J ⟶ B.X.sec 1 J where
+  app S := (show RigSHom A.X B.X from f).φ 1 J S
+  naturality _ _ g := (show RigSHom A.X B.X from f).φ_natural 1 J g
+
+local notation "CompactifiedGL" => componentwisePLocalization p StableAdams.ArithmeticFractureSquare.Coherent.compactifiedGLRigidSections
+
+/-- **The rank-`J` sectioned fibration of the `p`-localization of Example 3.14 is the `p`-localized
+compactified Borel bundle**, section included. -/
+theorem localizedBorelDiagram_compactifiedGL :
+    SectionedDiagramZigzag (localizedBorelDiagram p J) ((RF.obj CompactifiedGL).X.sec 1 J) :=
+  .trans _ _ _ (localizedBorelDiagram_rf p J)
+    (.trans _ _ _
+      (.symm _ _ (.rel _ _ ⟨sectionMap (RF.map (plObjMapExact p
+          (StableAdams.ArithmeticFractureSquare.Coherent.ztWeakRowLeg analyticBaseVertex))) J,
+        fun S => isEquiv_RF_map (plObjMapExact_isEquiv p _
+          (StableAdams.ArithmeticFractureSquare.Coherent.ztWeakRowLeg_isEquiv analyticBaseVertex)) 1 J S⟩))
+      (.rel _ _ ⟨sectionMap (RF.map (plObjMapExact p
+          StableAdams.ArithmeticFractureSquare.Coherent.ztWeakSphereLeg)) J,
+        fun S => isEquiv_RF_map (plObjMapExact_isEquiv p _
+          StableAdams.ArithmeticFractureSquare.Coherent.ztWeakSphereLeg_isEquiv) 1 J S⟩))
 
 end Diagram
 
@@ -194,7 +218,7 @@ theorem rigidDiagram_frameJ_hc :
     apply Limits.pullback.hom_ext
     · simp only [m, Category.assoc, Limits.pullback.lift_fst, comparison_fst_assoc, comparison_fst]
       exact frameBaseProj_rigidRetr A X J S
-    · simp only [m, Category.assoc, Limits.pullback.lift_snd, comparison_snd_assoc, comparison_snd,
+    · simp only [m, Category.assoc, Limits.pullback.lift_snd, comparison_snd,
         Category.comp_id]
   have hc := frameJ_square_hc A X J S
   rw [sSetIsHomotopyCartesian_iff] at hc ⊢
@@ -218,16 +242,16 @@ open StableAdams.GammaSpaceHomotopyTheory.ProperModelDerivedPullback
 
 attribute [local instance] StableAdams.GammaSpaceHomotopyTheory.KanQuillen.modelCategory
 
-local notation "ClassicalRow" => componentwisePLocalization p (StableAdams.ArithmeticFractureSquare.SerreLocal.AGL analyticBaseVertex)
+local notation "CompactifiedGL" => componentwisePLocalization p StableAdams.ArithmeticFractureSquare.Coherent.compactifiedGLRigidSections
 local notation "Sphere" => singularLocalTwoSphere p
 
-/-- **The classifier of the topological model classifies the `p`-localized compactified Borel
-bundle, section included**, in every rank `grade`.
+/-- **The classifier of the `p`-localization of Example 3.14 classifies the `p`-localized compactified
+Borel bundle, section included**, in every rank `grade`.
 
-Write `E ⇄ B` for the rank-`grade` sectioned fibration of the topological model, the diagram
-`(RF.obj ClassicalRow).X.sec 1 grade`, and `Bar` for its two-sided bar model
-`rigidDiagram (RF.obj ClassicalRow) Sphere grade`, the diagram `support ↦ B(X^support, G, P)` of
-Theorem A.3.
+Write `E ⇄ B` for the rank-`grade` sectioned fibration of the `p`-localization of `BGL^top(ℂ, S)` of
+Example 3.14, the diagram `(RF.obj CompactifiedGL).X.sec 1 grade`, and `Bar` for its two-sided bar
+model `rigidDiagram (RF.obj CompactifiedGL) Sphere grade`, the diagram
+`support ↦ B(X^support, G, P)` of Theorem A.3.
 
 1. `E ⇄ B` is connected to the `p`-localized compactified Borel bundle
    `(EGL_n(ℂ) ×_{GL_n(ℂ)} (ℂⁿ)⁺)_(p) ⇄ (BGL_n(ℂ))_(p)` by a zigzag of maps of sectioned diagrams that
@@ -240,27 +264,26 @@ Theorem A.3.
    homotopy cartesian. -/
 def UnaryJClassifiesBorelBundle : Prop :=
   ∀ grade : Vec 1,
-    SectionedDiagramZigzag (localizedBorelDiagram p grade) ((RF.obj ClassicalRow).X.sec 1 grade) ∧
+    SectionedDiagramZigzag (localizedBorelDiagram p grade) ((RF.obj CompactifiedGL).X.sec 1 grade) ∧
     (∀ support : RS 1,
-      SSetW.IsWeakEquivalence ((rigidEvalNat (RF.obj ClassicalRow) Sphere grade).app support)) ∧
+      SSetW.IsWeakEquivalence ((rigidEvalNat (RF.obj CompactifiedGL) Sphere grade).app support)) ∧
     ∀ support : RS 1,
-      ∃ w : (rigidDiagram (RF.obj ClassicalRow) Sphere grade).map (retr (zeroRS_le 1 support)) ≫
-            frameJ ClassicalRow Sphere grade (zeroRS 1) =
-          frameJ ClassicalRow Sphere grade support ≫
+      ∃ w : (rigidDiagram (RF.obj CompactifiedGL) Sphere grade).map (retr (zeroRS_le 1 support)) ≫
+            frameJ CompactifiedGL Sphere grade (zeroRS 1) =
+          frameJ CompactifiedGL Sphere grade support ≫
             ((mayRigSK (selfEqFixedSmash Sphere)).sec 1 grade).map (retr (zeroRS_le 1 support)),
-        IsHomotopyCartesian sSetFact (frameJ ClassicalRow Sphere grade (zeroRS 1))
+        IsHomotopyCartesian sSetFact (frameJ CompactifiedGL Sphere grade (zeroRS 1))
           (((mayRigSK (selfEqFixedSmash Sphere)).sec 1 grade).map (retr (zeroRS_le 1 support)))
-          ((rigidDiagram (RF.obj ClassicalRow) Sphere grade).map (retr (zeroRS_le 1 support)))
-          (frameJ ClassicalRow Sphere grade support) w
+          ((rigidDiagram (RF.obj CompactifiedGL) Sphere grade).map (retr (zeroRS_le 1 support)))
+          (frameJ CompactifiedGL Sphere grade support) w
 
 theorem unaryJClassifiesBorelBundle (q : ℕ) [Fact q.Prime] (hpq : p ≠ q) :
     UnaryJClassifiesBorelBundle p := fun grade =>
-  ⟨localizedBorelDiagram_rf p grade,
-    fun support => rf_rigidEval_weak ClassicalRow Sphere grade
-      (isSectioned_reedyFibrant_localizedBGL p q hpq (isSectioned_reedyFibrant_arithmeticFractureBGL p q hpq))
-      support,
-    fun support => ⟨rigidDiagram_frameJ_square ClassicalRow Sphere grade support,
-      rigidDiagram_frameJ_hc ClassicalRow Sphere grade support⟩⟩
+  ⟨localizedBorelDiagram_compactifiedGL p grade,
+    fun support => rf_rigidEval_weak CompactifiedGL Sphere grade
+      (isSectioned_reedyFibrant_compactifiedGL p q hpq) support,
+    fun support => ⟨rigidDiagram_frameJ_square CompactifiedGL Sphere grade support,
+      rigidDiagram_frameJ_hc CompactifiedGL Sphere grade support⟩⟩
 
 end Classical
 

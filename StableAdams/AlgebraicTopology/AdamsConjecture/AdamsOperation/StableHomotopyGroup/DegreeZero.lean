@@ -32,7 +32,7 @@ theorem stableHomotopyGroupHoMap_fixed_of_conj_fixed {R : Stable.{1}} (ψ : R �
 theorem fractureAdamsOperation_piZero_fixed (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
     (y : _) : stableHomotopyGroupHoMap 0 (Ho.map (fractureAdamsOperation p q : _ ⟶ _)) y = y := by
   obtain ⟨e,he,_⟩ := classicalRow_classifier p q hpq (isSectioned_reedyFibrant_arithmeticFractureBGL p q hpq)
-  exact stableHomotopyGroupHoMap_fixed_of_conj_fixed _ (fractureToKuIso p q e) 0 (placConjAdams_piZero p q he) y
+  exact stableHomotopyGroupHoMap_fixed_of_conj_fixed _ (fractureToKuIsoOfRow p q e) 0 (placConjAdams_piZero p q he) y
 
 theorem placConjAdams_piZero_allSource (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
     (s : _) (x : (kuLocalRankPullback p : Spectrum.{1}).stableHomotopyGroup 0) :

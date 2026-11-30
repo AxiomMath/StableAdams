@@ -59,8 +59,8 @@ theorem placSingularRealizedZeroEntrance_natural {E F : Spectrum.{1}} (f : E ⟶
 
 variable (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q) (e : sourceComparison p q)
 
-local notation "S" => placStrictAdamsCylinder p q (fractureToKuIso p q e)
-local notation "K" => placStrictCylinderClassifier p q (fractureToKuIso p q e) hpq
-local notation "B" => placStrictCylinderToCorrectedActionBarIso p q (fractureToKuIso p q e) hpq
+local notation "S" => placStrictAdamsCylinder p q (fractureToKuIsoOfRow p q e)
+local notation "K" => placStrictCylinderClassifier p q (fractureToKuIsoOfRow p q e) hpq
+local notation "B" => placStrictCylinderToCorrectedActionBarIso p q (fractureToKuIsoOfRow p q e) hpq
 
 end StableAdams.PLocalStableAdamsConjecture

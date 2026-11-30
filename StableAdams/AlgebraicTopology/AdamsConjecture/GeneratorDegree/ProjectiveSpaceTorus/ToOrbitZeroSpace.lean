@@ -24,7 +24,7 @@ open private realPower from StableAdams.AlgebraicTopology.AdamsConjecture.Genera
 variable (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
   (e : sourceComparison p q) (he : IsZeroSectionZigzag _ _ e)
 
-private abbrev E := placStrictAdamsCylinder p q (fractureToKuIso p q e)
+private abbrev E := placStrictAdamsCylinder p q (fractureToKuIsoOfRow p q e)
 private abbrev cylinderMap := placProjectiveTorusToStrictCylinderZero p q hpq e he
 
 /-- The actual map into the zero space of the sequential Ω-spectrum replacement of the orbit. -/
@@ -34,16 +34,16 @@ def placProjectiveToOrbitOmegaZero :=
 variable (x : placProjectiveSingular _⦋0⦌)
 
 private abbrev v := vertex (realPower q) (RealizationPiZero.vertex x)
-private abbrev I := placStrictCylinderToCorrectedActionBarIso p q (fractureToKuIso p q e) hpq
+private abbrev I := placStrictCylinderToCorrectedActionBarIso p q (fractureToKuIsoOfRow p q e) hpq
 
 omit x in
 /-- The actual rank-one square commutes through the sequential replacement of the even spectrum. -/
 theorem placProjectiveToOrbitOmegaZero_classifier_square :
-    let k := placStrictCylinderClassifier p q (fractureToKuIso p q e) hpq
+    let k := placStrictCylinderClassifier p q (fractureToKuIsoOfRow p q e) hpq
     (realizedSpectrumMap (qMapHom k)).comp (placProjectiveToOrbitOmegaZero p q hpq e he) =
       (realizedSpectrumMap (evenPicardSpectrum p).qUnitHom).comp
         (placProjectiveLinePicardClassifier p q hpq e he) := by
-  let k := placStrictCylinderClassifier p q (fractureToKuIso p q e) hpq
+  let k := placStrictCylinderClassifier p q (fractureToKuIsoOfRow p q e) hpq
   let F := cylinderMap p q hpq e he
   change (realizedSpectrumMap (qMapHom k)).comp ((realizedSpectrumMap (E p q e).qUnitHom).comp F) =
     (realizedSpectrumMap (evenPicardSpectrum p).qUnitHom).comp ((realizedSpectrumMap k).comp F)

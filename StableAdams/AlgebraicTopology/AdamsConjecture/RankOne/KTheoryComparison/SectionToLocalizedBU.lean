@@ -25,12 +25,12 @@ variable (J : Vec 1)
 
 /-- The actual unary zero-support entrance transported to localized virtual BU. -/
 def placMarkedUnary_toLocalBU :=
-  placMarkedUnaryZero_toDerivedZero p q J ≫ derivedZeroSpace.map (fractureToKuIso p q e).hom ≫ (kuZeroSpaceIso p).hom
+  placMarkedUnaryZero_toDerivedZero p q J ≫ derivedZeroSpace.map (fractureToKuIsoOfRow p q e).hom ≫ (kuZeroSpaceIso p).hom
 
 theorem placMarkedUnary_toLocalBU_adams :
     toHo.map (placMarkedUnaryZeroAdams p q J) ≫ placMarkedUnary_toLocalBU p q e J =
       placMarkedUnary_toLocalBU p q e J ≫ placLocalBUAdams p q e := by
-  have hs := congrArg derivedZeroSpace.map (hoConjugate_square (fractureAdamsOperation p q) (fractureToKuIso p q e))
+  have hs := congrArg derivedZeroSpace.map (hoConjugate_square (fractureAdamsOperation p q) (fractureToKuIsoOfRow p q e))
   simp only [Functor.map_comp] at hs
   simp only [placMarkedUnary_toLocalBU, placLocalBUAdams, Category.assoc, Iso.hom_inv_id_assoc]
   rw [← Category.assoc, placMarkedUnaryZero_toDerivedZero_adams, Category.assoc,

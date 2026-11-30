@@ -28,14 +28,8 @@ local notation "fractureBGL" =>
     (ArithmeticFractureSquare.ClassicalAdams.RankOneFractureMappingTorus.etaleBaseVertex p)
     (ArithmeticFractureSquare.ClassicalAdams.RankOneFractureMappingTorus.etaleBaseVertex p)
 
-/-- The topological model of `BGL^top_(p)(ℂ)`: the `GL` row of analytic spaces, `p`-localized componentwise. -/
-local notation "localizedBGL" =>
-  ArithmeticFractureSquare.RigidReedyU.PLoc.componentwisePLocalization p
-    (ArithmeticFractureSquare.ModP.Et.glDiskRigidSections
-      (EtaleHomotopyType.RigidNerveEtaleComparison.singularAnalyticRealization (𝟭 SSet))
-      ArithmeticFractureSquare.ClassicalAdams.RankOneFractureMappingTorus.analyticBaseVertex)
-
-/-- The `p`-localization of the `Γ`-space with rigid sections `BGL^top(ℂ, S)` of Example 3.14. -/
+/-- The classical model of `BGL^top_(p)(ℂ)`: the `Γ`-space with rigid sections `BGL^top(ℂ, S)` of
+Example 3.14, `p`-localized on each rigid section. -/
 local notation "compactifiedBGL" =>
   ArithmeticFractureSquare.RigidReedyU.PLoc.componentwisePLocalization p
     ArithmeticFractureSquare.Coherent.compactifiedGLRigidSections
@@ -45,11 +39,7 @@ set_option quotPrecheck false in
 local notation "fractureKU" => Ho.obj (GammaSpace.nabla (reedyZeroSection fractureBGL) : Spectrum.{1})
 
 set_option quotPrecheck false in
-/-- The spectrum of the topological model, in the stable homotopy category. -/
-local notation "localizedKU" => Ho.obj (GammaSpace.nabla (reedyZeroSection localizedBGL) : Spectrum.{1})
-
-set_option quotPrecheck false in
-/-- The spectrum of the `p`-localization of Example 3.14, in the stable homotopy category. -/
+/-- The spectrum of the classical model, in the stable homotopy category. -/
 local notation "compactifiedKU" => Ho.obj (GammaSpace.nabla (reedyZeroSection compactifiedBGL) : Spectrum.{1})
 
 /-- `ψ^q` on `ku_(p)`, read through a comparison `e` of the two models. -/
@@ -57,29 +47,23 @@ local notation "ψ[" e "]" => hoConjugate (fractureAdamsOperation p q) (fracture
 
 /-- **Theorem 5.12** (Kitchloo, *The `p`-local stable Adams conjecture*), for primes `p ≠ q`. -/
 theorem main :
-    -- Setup. `ψ^q` is defined on one model of `ku_(p)`, the fracture model, and `J` on another, the
-    -- topological model. A comparison of the two models exists, and the clauses below that involve
-    -- `ψ^q` hold for every such comparison.
-    (∃ e : fractureKU ≅ localizedKU, IsZeroSectionZigzag fractureBGL localizedBGL e) ∧
-    -- 1. `J` lifts the classical `J : ℤ × BU_(p) → Pic^ev S_(p)`.
-    -- (a) The topological model is, as a `Γ`-space with rigid sections, the `p`-localization of
-    --     `BGL^top(ℂ, S)` of Example 3.14 (Theorem 5.10), and under every such comparison `J` is the
-    --     classifier of that `p`-localization.
-    -- (b) As in the proof in the paper, rank by rank: on the rank `n` base of the topological model,
-    --     mapped to `Ω^∞ ku_(p)` by the group-completion map, the zero space of `J` is the classifying
-    --     map of the rank `n` fibration.
-    -- (c) That map classifies the `p`-localized sphere bundle obtained from the universal rank `n`
+    -- Setup (Theorem 5.10). `ψ^q` is defined on one model of `ku_(p)`, the fracture model, and `J` on
+    -- another, the `p`-localization of `BGL^top(ℂ, S)` of Example 3.14. A comparison of the two models
+    -- exists, and the clauses below that involve `ψ^q` hold for every such comparison.
+    (∃ e : fractureKU ≅ compactifiedKU, IsZeroSectionZigzag fractureBGL compactifiedBGL e) ∧
+    -- 1. `J` lifts the classical `J : ℤ × BU_(p) → Pic^ev S_(p)`. `J` is the classifier of the
+    -- classical model. As in the proof in the paper, rank by rank:
+    -- (a) on the rank `n` base of the classical model, mapped to `Ω^∞ ku_(p)` by the group-completion
+    --     map, the zero space of `J` is the classifying map of the rank `n` fibration;
+    -- (b) that map classifies the `p`-localized sphere bundle obtained from the universal rank `n`
     --     complex vector bundle by compactifying its fibres, with its section at infinity.
-    ((∃ e : localizedKU ≅ compactifiedKU, IsZeroSectionZigzag localizedBGL compactifiedBGL e) ∧
-      (∀ e : localizedKU ≅ compactifiedKU, IsZeroSectionZigzag localizedBGL compactifiedBGL e →
-        (kuIsoLocalizedBGL p).hom ≫ e.hom ≫ compactifiedGLJ p q hpq = stableJ p q hpq) ∧
-      (∀ grade : ConnectiveComplexKTheory.GammaSpaceRigidSections.Vec 1,
+    ((∀ grade : ConnectiveComplexKTheory.GammaSpaceRigidSections.Vec 1,
         rankBaseToKuZeroSpace p grade ≫ derivedZeroSpace.map (stableJ p q hpq) =
           (rankBarBaseIso p q hpq grade).inv ≫ rankClassifierToPicard p grade) ∧
       UnaryJClassifiesBorelBundle p) ∧
     -- 2. `J` is invariant under `ψ^q`, and `J` factors through the map `J_q` from the homotopy orbits
     -- `ku_{hψ^q}` of `ψ^q`.
-    (∀ e : fractureKU ≅ localizedKU, IsZeroSectionZigzag fractureBGL localizedBGL e →
+    (∀ e : fractureKU ≅ compactifiedKU, IsZeroSectionZigzag fractureBGL compactifiedBGL e →
       ψ[e] ≫ stableJ p q hpq = stableJ p q hpq ∧
       homotopyOrbitInclusionOfIso (fractureAdamsOperation p q) (fractureToKuIso p q e) ≫
         homotopyOrbitJ p q hpq = stableJ p q hpq) ∧
@@ -97,11 +81,11 @@ theorem main :
 include hpq in
 /-- The target of `J` and the operation `ψ^q` in `main` are the ones in the paper. -/
 theorem namedObjects :
-    -- `J` is the classifier of the topological model followed by a comparison with the even Picard
+    -- `J` is the classifier of the classical model followed by a comparison with the even Picard
     -- spectrum `pic^ev S_(p)`; that comparison is a stable equivalence.
     Spectrum.IsStableWeakEquivalence (EvenPicardSpectrum.MayRectification.rectifiedMayToEvenPicard p) ∧
     -- `ψ^q` acts on `π_{2n}(ku_(p)) ≅ ℤ_(p)` as multiplication by `q^n`, for every `n ≥ 0`.
-    ∀ e : fractureKU ≅ localizedKU, IsZeroSectionZigzag fractureBGL localizedBGL e →
+    ∀ e : fractureKU ≅ compactifiedKU, IsZeroSectionZigzag fractureBGL compactifiedBGL e →
       ∀ n : ℕ, ∀ x : (kuLocalRankPullback p : Spectrum.{1}).stableHomotopyGroup (2 * (n : ℤ)),
         stableHomotopyGroupHoMap (2 * (n : ℤ)) ψ[e] x = q ^ n • x
  :=

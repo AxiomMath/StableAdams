@@ -4,7 +4,6 @@ public import StableAdams.AlgebraicTopology.AdamsConjecture.GeneratorDegree.Fibe
 import all StableAdams.AlgebraicTopology.AdamsConjecture.JClassifier.AdamsInvariance
 public import StableAdams.AlgebraicTopology.AdamsConjecture.GeneratorDegree.FiberFraming.BaseEvaluation
 public import StableAdams.AlgebraicTopology.AdamsConjecture.JClassifier.Gradewise
-import StableAdams.AlgebraicTopology.AdamsConjecture.ClassicalJ.LocalizedBorelBundle
 
 @[expose] public section
 
@@ -18,8 +17,7 @@ open StableAdams.ConnectiveComplexKTheory.GammaSpaceRigidSections StableAdams.Co
 open StableAdams.ConnectiveComplexKTheory.ContData
 open StableAdams.ConnectiveComplexKTheory.ForwardMay StableAdams.PrincipalizationUnitCorrection
 open StableAdams.SectionedSmashFibration StableAdams.SectionedSmashFibration.SectionedGammaSpace
-open StableAdams.ArithmeticFractureSquare.RigidReedyU StableAdams.ArithmeticFractureSquare.RigidReedyU.Constr StableAdams.ArithmeticFractureSquare.RigidReedyU.PLoc
-open StableAdams.ArithmeticFractureSquare.ClassicalAdams.RankOneFractureMappingTorus
+open StableAdams.ArithmeticFractureSquare.RigidReedyU StableAdams.ArithmeticFractureSquare.RigidReedyU.Constr
 open StableAdams.RankOneFiberDegree.CoconeGluing
 
 noncomputable section

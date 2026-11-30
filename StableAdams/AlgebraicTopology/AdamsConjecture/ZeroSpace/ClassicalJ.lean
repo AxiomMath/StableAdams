@@ -4,6 +4,7 @@ public import StableAdams.AlgebraicTopology.AdamsConjecture.GeneratorDegree.Fibe
 public import StableAdams.AlgebraicTopology.GammaSpace.GroupCompletion.SegalComparison
 public import StableAdams.AlgebraicTopology.AdamsConjecture.FractureSquare.SectionedFibration.LocalizedBGL
 public import StableAdams.AlgebraicTopology.AdamsConjecture.ClassicalJ.SourceComparison
+public import StableAdams.AlgebraicTopology.AdamsConjecture.ClassicalJ.CompactifiedGL
 public import StableAdams.AlgebraicTopology.AdamsConjecture.FractureSquare.SectionedFibration.ReedyReplacement
 public import StableAdams.AlgebraicTopology.AdamsConjecture.StableJHomomorphism.PicardComparison
 public import StableAdams.AlgebraicTopology.AdamsConjecture.GeneratorDegree.FiberDegree.FrameReturn.Classifier
@@ -73,41 +74,42 @@ private theorem zeroSquare_transport {E F : Spectrum.{1}} {K : SSet.{1}}
 
 variable (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
 
-local notation "Bcl" => componentwisePLocalization p (glDiskRigidSections (singularAnalyticRealization (𝟭 SSet)) analyticBaseVertex)
+local notation "Bex" => componentwisePLocalization p StableAdams.ArithmeticFractureSquare.Coherent.compactifiedGLRigidSections
 local notation "X" => singularLocalTwoSphere p
-local notation "hR" =>
-  isSectioned_reedyFibrant_localizedBGL p q hpq (isSectioned_reedyFibrant_arithmeticFractureBGL p q hpq)
-local notation "Bar" => rfZeroRigidBarGamma Bcl X hR
+local notation "hR" => isSectioned_reedyFibrant_compactifiedGL p q hpq
+local notation "Bar" => rfZeroRigidBarGamma Bex X hR
 local notation "May" => mayZero X
-local notation "Zcl" => reedyZeroSection Bcl
+local notation "Zcl" => reedyZeroSection Bex
 local notation "ClassicalMap" =>
-  (kuIsoLocalizedBGL p).hom ≫ stableMayClassifier Bcl X hR ≫ mayToEvenPicardHo p
+  (kuIsoCompactifiedBGL p).hom ≫ stableMayClassifier Bex X hR ≫ mayToEvenPicardHo p
 
 /-- The rank-`grade` base: the `grade` component of the level-one space of the `Γ`-space
-`reedyZeroSection Bcl` whose spectrum is the source of `J`. It is a model of `(BGL_n(ℂ))_(p)`. -/
-abbrev rankBase (grade : Vec 1) : SSet.{1} := ((RF.obj Bcl).X.sec 1 grade).obj (zeroRS 1)
+`reedyZeroSection Bex` whose spectrum is the source of `J`, where `Bex` is the `p`-localization of
+`BGL^top(ℂ, S)` of Example 3.14. It is a model of `(BGL_n(ℂ))_(p)`. -/
+abbrev rankBase (grade : Vec 1) : SSet.{1} := ((RF.obj Bex).X.sec 1 grade).obj (zeroRS 1)
 
-/-- The two-sided bar model of the rank-`grade` sectioned fibration of the topological model: the
+/-- The two-sided bar model of the rank-`grade` sectioned fibration of the `p`-localization of
+Example 3.14: the
 diagram `support ↦ B(X^support, G, P)` of Theorem A.3, with total space at the full support and base
 at the zero support. -/
-abbrev rankBar (grade : Vec 1) : RS 1 ⥤ SSet.{1} := rigidDiagram (RF.obj Bcl) X grade
+abbrev rankBar (grade : Vec 1) : RS 1 ⥤ SSet.{1} := rigidDiagram (RF.obj Bex) X grade
 
 /-- The standard map from the rank-`grade` base to `Ω^∞ ku_(p)`: its inclusion in the level-one space
 of the `Γ`-space, the group-completion map into `Ω^∞` of its spectrum, and the source comparison. -/
 def rankBaseToKuZeroSpace (grade : Vec 1) :
     spaceWeak.Q.obj (rankBase p grade) ⟶
       derivedZeroSpace.obj (Ho.obj (kuLocalRankPullback p : Spectrum.{1})) :=
-  spaceWeak.Q.map (zeroCoefficientTargetInclusion (RF.obj Bcl) 1 grade ≫
+  spaceWeak.Q.map (zeroCoefficientTargetInclusion (RF.obj Bex) 1 grade ≫
       PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp Zcl)) ≫
     derivedZeroSpaceFacIso.inv.app (nablaFunctor.obj Zcl) ≫
-    derivedZeroSpace.map (kuIsoLocalizedBGL p).inv
+    derivedZeroSpace.map (kuIsoCompactifiedBGL p).inv
 
 /-- The base of the bar model is the rank-`grade` base, in the homotopy category of spaces: the bar
 evaluation, which is a weak equivalence, followed by the inverse of the unit `K ⟶ Sing |K|`. -/
 def rankBarBaseIso (grade : Vec 1) :
     spaceWeak.Q.obj ((rankBar p grade).obj (zeroRS 1)) ≅ spaceWeak.Q.obj (rankBase p grade) :=
-  Localization.isoOfHom spaceWeak.Q spaceWeak (rigidEvalAug (RF.obj Bcl) X grade (zeroRS 1))
-      (rf_rigidEval_weak Bcl X grade hR (zeroRS 1)) ≪≫
+  Localization.isoOfHom spaceWeak.Q spaceWeak (rigidEvalAug (RF.obj Bex) X grade (zeroRS 1))
+      (rf_rigidEval_weak Bex X grade hR (zeroRS 1)) ≪≫
     (Localization.isoOfHom spaceWeak.Q spaceWeak (sSetTopAdj.unit.app (rankBase p grade))
       (KanQuillen.isWeakEquivalence_unit _)).symm
 
@@ -117,94 +119,94 @@ of self-equivalences of the `grade`-fold smash power of the `p`-local 2-sphere t
 def rankClassifierToPicard (grade : Vec 1) :
     spaceWeak.Q.obj ((rankBar p grade).obj (zeroRS 1)) ⟶
       derivedZeroSpace.obj (Ho.obj (evenPicardSpectrum p)) :=
-  spaceWeak.Q.map (frameJ Bcl X grade (zeroRS 1) ≫
+  spaceWeak.Q.map (frameJ Bex X grade (zeroRS 1) ≫
       zeroCoefficientTargetInclusion (mayRigSObjK (selfEqFixedSmash X)) 1 grade ≫
       PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp May)) ≫
     derivedZeroSpaceFacIso.inv.app (nablaFunctor.obj May) ≫
     derivedZeroSpace.map (mayToEvenPicardHo p)
 
 private theorem classifier_transport (grade : Vec 1) :
-    spaceWeak.Q.map (rfZeroRigidBarGradeInclusion Bcl X hR grade ≫
+    spaceWeak.Q.map (rfZeroRigidBarGradeInclusion Bex X hR grade ≫
         PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp Bar)) ≫
       derivedZeroSpaceFacIso.inv.app (nablaFunctor.obj Bar) ≫
-      derivedZeroSpace.map (Ho.map (nablaFunctor.map (rfZeroRigidBarMayClassifier Bcl X hR)) ≫
+      derivedZeroSpace.map (Ho.map (nablaFunctor.map (rfZeroRigidBarMayClassifier Bex X hR)) ≫
         mayToEvenPicardHo p) =
     rankClassifierToPicard p grade := by
   rw [derivedZeroSpace.map_comp]
-  exact zeroSquare_transport_assoc (nablaFunctor.map (rfZeroRigidBarMayClassifier Bcl X hR)) _ _
+  exact zeroSquare_transport_assoc (nablaFunctor.map (rfZeroRigidBarMayClassifier Bex X hR)) _ _
     (by
-      have h := classicalUnaryJ_segalGrade Bcl X hR grade
+      have h := classicalUnaryJ_segalGrade Bex X hR grade
       rw [← Category.assoc] at h
       exact h) _
 
 private theorem evaluation_grade (grade : Vec 1) :
-    rfZeroRigidBarGradeInclusion Bcl X hR grade ≫
-        PtSSet.toSSet.map ((rfZeroRigidBarGammaEval Bcl X hR).hom.app (FinPt.of 1)) =
-      rigidEvalAug (RF.obj Bcl) X grade (zeroRS 1) ≫
-        (SSet.toTop ⋙ TopCat.toSSet).map (zeroCoefficientTargetInclusion (RF.obj Bcl) 1 grade) := by
+    rfZeroRigidBarGradeInclusion Bex X hR grade ≫
+        PtSSet.toSSet.map ((rfZeroRigidBarGammaEval Bex X hR).hom.app (FinPt.of 1)) =
+      rigidEvalAug (RF.obj Bex) X grade (zeroRS 1) ≫
+        (SSet.toTop ⋙ TopCat.toSSet).map (zeroCoefficientTargetInclusion (RF.obj Bex) 1 grade) := by
   have underlying :
-      PtSSet.toSSet.map ((rfZeroRigidBarGammaEval Bcl X hR).hom.app (FinPt.of 1)) =
-        (zeroRigidBarEvaluation (RF.obj Bcl) X hR).app (FinPt.of 1) :=
+      PtSSet.toSSet.map ((rfZeroRigidBarGammaEval Bex X hR).hom.app (FinPt.of 1)) =
+        (zeroRigidBarEvaluation (RF.obj Bex) X hR).app (FinPt.of 1) :=
     StableAdams.GammaSpaceHomotopyTheory.PointedSimplicialSetModel.PointedModel.toSSet_map_liftHom _ _
   rw [underlying]
   rfl
 
 private theorem unit_grade (grade : Vec 1) :
-    zeroCoefficientTargetInclusion (RF.obj Bcl) 1 grade ≫
+    zeroCoefficientTargetInclusion (RF.obj Bex) 1 grade ≫
         PtSSet.toSSet.map ((GammaSpaceConnectedCover.uB Zcl).hom.app (FinPt.of 1)) =
       sSetTopAdj.unit.app (rankBase p grade) ≫
-        (SSet.toTop ⋙ TopCat.toSSet).map (zeroCoefficientTargetInclusion (RF.obj Bcl) 1 grade) := by
+        (SSet.toTop ⋙ TopCat.toSSet).map (zeroCoefficientTargetInclusion (RF.obj Bex) 1 grade) := by
   have h : PtSSet.toSSet.map ((GammaSpaceConnectedCover.uB Zcl).hom.app (FinPt.of 1)) =
-      sSetTopAdj.unit.app (PtSSet.toSSet.obj ((reedyZeroSection Bcl).obj.obj (FinPt.of 1))) :=
+      sSetTopAdj.unit.app (PtSSet.toSSet.obj ((reedyZeroSection Bex).obj.obj (FinPt.of 1))) :=
     OmegaSpectrumReplacement.toSSet_map_uK _
   rw [h]
-  exact sSetTopAdj.unit.naturality (zeroCoefficientTargetInclusion (RF.obj Bcl) 1 grade)
+  exact sSetTopAdj.unit.naturality (zeroCoefficientTargetInclusion (RF.obj Bex) 1 grade)
 
 /-- The bar evaluation carries the standard map of the rank-`grade` base to the group-completion map
 of the rank-`grade` summand of the corrected bar. -/
 private theorem source_transport (grade : Vec 1) :
     (rankBarBaseIso p q hpq grade).hom ≫
-        spaceWeak.Q.map (zeroCoefficientTargetInclusion (RF.obj Bcl) 1 grade ≫
+        spaceWeak.Q.map (zeroCoefficientTargetInclusion (RF.obj Bex) 1 grade ≫
           PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp Zcl)) ≫
         derivedZeroSpaceFacIso.inv.app (nablaFunctor.obj Zcl) ≫
-        derivedZeroSpace.map (zeroSectionToZeroRigidBarIso Bcl X hR).hom =
-      spaceWeak.Q.map (rfZeroRigidBarGradeInclusion Bcl X hR grade ≫
+        derivedZeroSpace.map (zeroSectionToZeroRigidBarIso Bex X hR).hom =
+      spaceWeak.Q.map (rfZeroRigidBarGradeInclusion Bex X hR grade ≫
           PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp Bar)) ≫
         derivedZeroSpaceFacIso.inv.app (nablaFunctor.obj Bar) := by
   let Sg := GammaSpaceConnectedCover.SgB Zcl
-  let common := spaceWeak.Q.map (rigidEvalAug (RF.obj Bcl) X grade (zeroRS 1) ≫
-      (SSet.toTop ⋙ TopCat.toSSet).map (zeroCoefficientTargetInclusion (RF.obj Bcl) 1 grade) ≫
+  let common := spaceWeak.Q.map (rigidEvalAug (RF.obj Bex) X grade (zeroRS 1) ≫
+      (SSet.toTop ⋙ TopCat.toSSet).map (zeroCoefficientTargetInclusion (RF.obj Bex) 1 grade) ≫
       PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp Sg)) ≫
     derivedZeroSpaceFacIso.inv.app (nablaFunctor.obj Sg)
-  have hEval : spaceWeak.Q.map (rfZeroRigidBarGradeInclusion Bcl X hR grade ≫
+  have hEval : spaceWeak.Q.map (rfZeroRigidBarGradeInclusion Bex X hR grade ≫
         PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp Bar)) ≫
       derivedZeroSpaceFacIso.inv.app (nablaFunctor.obj Bar) ≫
-      derivedZeroSpace.map (rfEvalIso Bcl X hR).hom = common :=
-    zeroSquare_transport (nablaFunctor.map (rfZeroRigidBarGammaEval Bcl X hR)) _ _
+      derivedZeroSpace.map (rfEvalIso Bex X hR).hom = common :=
+    zeroSquare_transport (nablaFunctor.map (rfZeroRigidBarGammaEval Bex X hR)) _ _
       ((Category.assoc _ _ _).trans
-        ((congrArg (rfZeroRigidBarGradeInclusion Bcl X hR grade ≫ ·)
-            (srcCmp_natural_underlying (rfZeroRigidBarGammaEval Bcl X hR))).trans
+        ((congrArg (rfZeroRigidBarGradeInclusion Bex X hR grade ≫ ·)
+            (srcCmp_natural_underlying (rfZeroRigidBarGammaEval Bex X hR))).trans
           ((Category.assoc _ _ _).symm.trans
             ((congrArg (· ≫ PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp Sg))
                 (evaluation_grade p q hpq grade)).trans (Category.assoc _ _ _)))))
-  have hUnit : spaceWeak.Q.map (zeroCoefficientTargetInclusion (RF.obj Bcl) 1 grade ≫
+  have hUnit : spaceWeak.Q.map (zeroCoefficientTargetInclusion (RF.obj Bex) 1 grade ≫
         PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp Zcl)) ≫
       derivedZeroSpaceFacIso.inv.app (nablaFunctor.obj Zcl) ≫
-      derivedZeroSpace.map (rfUnitIso Bcl).hom =
+      derivedZeroSpace.map (rfUnitIso Bex).hom =
     spaceWeak.Q.map (sSetTopAdj.unit.app (rankBase p grade) ≫
-        (SSet.toTop ⋙ TopCat.toSSet).map (zeroCoefficientTargetInclusion (RF.obj Bcl) 1 grade) ≫
+        (SSet.toTop ⋙ TopCat.toSSet).map (zeroCoefficientTargetInclusion (RF.obj Bex) 1 grade) ≫
         PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp Sg)) ≫
       derivedZeroSpaceFacIso.inv.app (nablaFunctor.obj Sg) :=
     zeroSquare_transport (nablaFunctor.map (GammaSpaceConnectedCover.uB Zcl)) _ _
       ((Category.assoc _ _ _).trans
-        ((congrArg (zeroCoefficientTargetInclusion (RF.obj Bcl) 1 grade ≫ ·)
+        ((congrArg (zeroCoefficientTargetInclusion (RF.obj Bex) 1 grade ≫ ·)
             (srcCmp_natural_underlying (GammaSpaceConnectedCover.uB Zcl))).trans
           ((Category.assoc _ _ _).symm.trans
             ((congrArg (· ≫ PtSSet.toSSet.map (SegalGroupCompletionComparison.srcCmp Sg))
                 (unit_grade p grade)).trans (Category.assoc _ _ _)))))
-  have hIso : (zeroSectionToZeroRigidBarIso Bcl X hR).hom =
-      (rfUnitIso Bcl).hom ≫ (rfEvalIso Bcl X hR).inv := rfl
-  rw [← cancel_mono (derivedZeroSpace.map (rfEvalIso Bcl X hR).hom)]
+  have hIso : (zeroSectionToZeroRigidBarIso Bex X hR).hom =
+      (rfUnitIso Bex).hom ≫ (rfEvalIso Bex X hR).inv := rfl
+  rw [← cancel_mono (derivedZeroSpace.map (rfEvalIso Bex X hR).hom)]
   simp only [Category.assoc]
   rw [hEval, hIso, ← derivedZeroSpace.map_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id,
     hUnit]

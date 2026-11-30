@@ -48,13 +48,13 @@ def placKuBifibrantZeroBUIso : spaceHo.obj (raw (placKuBifibrant p)) ≅ spaceHo
 variable (q : ℕ) [Fact q.Prime]
 
 theorem placStrictAdamsZero_comparison (e) :
-    spaceHo.map (PtSSet.toSSet.map ((placStrictConjAdams p q (fractureToKuIso p q e)).f 0)) ≫
+    spaceHo.map (PtSSet.toSSet.map ((placStrictConjAdams p q (fractureToKuIsoOfRow p q e)).f 0)) ≫
       (placKuBifibrantZeroBUIso p).hom =
       (placKuBifibrantZeroBUIso p).hom ≫ placLocalBUAdams p q e := by
-  let f := (placStrictConjAdams p q (fractureToKuIso p q e) : Spectrum.Hom _ _)
+  let f := (placStrictConjAdams p q (fractureToKuIsoOfRow p q e) : Spectrum.Hom _ _)
   let i := placKuBifibrantIso p
   let j := kuZeroSpaceIso p
-  let a := hoConjugate (fractureAdamsOperation p q) (fractureToKuIso p q e)
+  let a := hoConjugate (fractureAdamsOperation p q) (fractureToKuIsoOfRow p q e)
   have h : Ho.map f ≫ i.hom = i.hom ≫ a := placStrictConjAdams_comparison p q _
   change spaceHo.map (PtSSet.toSSet.map (f.f 0)) ≫ entrance (placKuBifibrant p) ≫ derivedZeroSpace.map i.hom ≫ j.hom =
     (entrance (placKuBifibrant p) ≫ derivedZeroSpace.map i.hom ≫ j.hom) ≫ j.inv ≫ derivedZeroSpace.map a ≫ j.hom

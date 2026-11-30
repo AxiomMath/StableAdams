@@ -23,7 +23,7 @@ variable (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
 
 local notation "Bfrac" => arithmeticFractureBGL p (StableAdams.ArithmeticFractureSquare.wittComplexEmbedding q)
   (completedPointBaseVertex p) (pairingBaseVertex p) (etaleBaseVertex p) (etaleBaseVertex p) (etaleBaseVertex p)
-local notation "Bcl" => PLoc.componentwisePLocalization p (glDiskRigidSections (singularAnalyticRealization (𝟭 SSet)) analyticBaseVertex)
+local notation "Bex" => PLoc.componentwisePLocalization p StableAdams.ArithmeticFractureSquare.Coherent.compactifiedGLRigidSections
 local notation "sphere" => singularLocalTwoSphere p
 local notation "sec" => isSectioned_reedyFibrant_arithmeticFractureBGL p q hpq
 
@@ -41,7 +41,7 @@ theorem homotopyOrbitJ_rawRestriction :
   exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ mayToEvenPicardHo p) restriction)
 
 /-- Restrict the original orbit classifier through any admitted source marking. -/
-theorem homotopyOrbitJ_admittedRestriction {e} (he : IsZeroSectionZigzag Bfrac Bcl e) :
+theorem homotopyOrbitJ_admittedRestriction {e} (he : IsZeroSectionZigzag Bfrac Bex e) :
     homotopyOrbitInclusionOfIso (fractureAdamsOperation p q) (fractureToKuIso p q e) ≫
       homotopyOrbitJ p q hpq = stableJ p q hpq := by
   apply (cancel_epi (fractureToKuIso p q e).hom).1
@@ -54,10 +54,9 @@ theorem plac_target_iff_namedOrbit_coordinate :
         (stableHomotopyGroupHoMap 1 (homotopyOrbitJ p q hpq) (homotopyOrbitPiOneGenerator p q hpq))) =
         primeLocalUnit p q hpq := by
   refine ⟨fun target => target.2.2.2.2, fun coordinate => ?_⟩
-  obtain ⟨e, he, _⟩ := classicalRow_classifier p q hpq sec
+  obtain ⟨e, he, _⟩ := compactifiedGL_classifier p q hpq sec
   refine ⟨⟨e, he⟩,
-    ⟨exists_compactifiedGL_zigzag p q hpq, fun _ he ↦ stableJ_eq_compactifiedGLJ p q hpq he,
-      fun grade ↦ rankBaseToKuZeroSpace_stableJ p q hpq (stableJ p q hpq) rfl grade,
+    ⟨fun grade ↦ rankBaseToKuZeroSpace_stableJ p q hpq (stableJ p q hpq) rfl grade,
       unaryJClassifiesBorelBundle p q hpq⟩,
     fun f hf => ?_,
     ⟨kuOrbitRankEquivClosed p q hpq, kuOrbitRankEquivClosed_generator p q hpq⟩, coordinate⟩

@@ -19,6 +19,6 @@ namespace StableAdams.PLocalStableAdamsConjecture
 
 variable (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
 
-abbrev paperPlacSource := fractureToKuIso p q (paperRFZeroLadderIso p q hpq)
+abbrev paperPlacSource := fractureToKuIsoOfRow p q (paperRFZeroLadderIso p q hpq)
 
 end StableAdams.PLocalStableAdamsConjecture

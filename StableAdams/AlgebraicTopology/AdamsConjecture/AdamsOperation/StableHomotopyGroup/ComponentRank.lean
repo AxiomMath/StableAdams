@@ -56,13 +56,13 @@ private theorem classical_rank :
   exact (kuIsoLocalizedBGL_integral p).trans (gradedRank_natural (zN (ηR.app Bcl))).symm
 
 theorem fractureToKuIso_integral_of_zigzag {e} (he : IsZeroSectionZigzag Bfrac Bcl e) :
-    (fractureToKuIso p q e).hom ≫ kuUnderlineToHZ p = rfRank Bfrac :=
+    (fractureToKuIsoOfRow p q e).hom ≫ kuUnderlineToHZ p = rfRank Bfrac :=
   (Category.assoc _ _ _).trans ((congrArg (e.hom ≫ ·) (classical_rank p)).trans he.integralRank)
 
 /-- The Adams action in Theorem 5.12 preserves integral virtual rank for every admitted ladder. -/
 theorem placConjAdams_integral {e} (he : IsZeroSectionZigzag Bfrac Bcl e) :
-    hoConjugate (fractureAdamsOperation p q) (fractureToKuIso p q e) ≫ kuUnderlineToHZ p = kuUnderlineToHZ p := by
-  let s := fractureToKuIso p q e
+    hoConjugate (fractureAdamsOperation p q) (fractureToKuIsoOfRow p q e) ≫ kuUnderlineToHZ p = kuUnderlineToHZ p := by
+  let s := fractureToKuIsoOfRow p q e
   have hs := fractureToKuIso_integral_of_zigzag p q he
   have ha : Ho.map (fractureAdamsOperation p q) ≫ rfRank Bfrac = rfRank Bfrac :=
     segalAdams_integral p (StableAdams.ArithmeticFractureSquare.wittComplexEmbedding q) (completedPointBaseVertex p) (pairingBaseVertex p)
@@ -71,11 +71,11 @@ theorem placConjAdams_integral {e} (he : IsZeroSectionZigzag Bfrac Bcl e) :
 
 theorem placConjAdams_piZero {e} (he : IsZeroSectionZigzag Bfrac Bcl e)
     (x : (kuLocalRankPullback p : Spectrum.{1}).stableHomotopyGroup 0) :
-    stableHomotopyGroupHoMap 0 (hoConjugate (fractureAdamsOperation p q) (fractureToKuIso p q e)) x = x := by
+    stableHomotopyGroupHoMap 0 (hoConjugate (fractureAdamsOperation p q) (fractureToKuIsoOfRow p q e)) x = x := by
   apply (placKuIntegralRankEquiv p).injective
   simp only [placKuIntegralRankEquiv_apply]
   apply congrArg placLiftedHZRankEquiv
-  let a := hoConjugate (fractureAdamsOperation p q) (fractureToKuIso p q e)
+  let a := hoConjugate (fractureAdamsOperation p q) (fractureToKuIsoOfRow p q e)
   have h := (stableHomotopyGroupHoMap_comp 0 a (kuUnderlineToHZ p)).symm.trans
     (congrArg (stableHomotopyGroupHoMap 0) (placConjAdams_integral p q he))
   exact ConcreteCategory.congr_hom h x

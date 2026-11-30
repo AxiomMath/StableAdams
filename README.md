@@ -57,7 +57,7 @@ The original copyright and author notices are kept in the source files.
 3. $`\pi_1(\underline{ku}_{h\psi^q}) = \mathbb{Z}`$, with a named generator.
 4. $`\underline{J}_q`$ sends that generator to $`q`$.
 
-The Adams operation is defined on one model of $`\underline{ku}_{(p)}`$ and $`\underline{J}`$ on another, so a further clause says that the two models can be compared. A second theorem, `StableAdams.namedObjects`, identifies the target of $`\underline{J}`$ with the even Picard spectrum and shows that $`\psi^q`$ acts on $`\pi_{2n}(\underline{ku}_{(p)})`$ by $`q^n`$. [Solution/StableAdamsSolution.lean](Solution/StableAdamsSolution.lean) proves both theorems.
+The Adams operation is defined on one model of $`\underline{ku}_{(p)}`$, the fracture square, and $`\underline{J}`$ on another, the $`p`$-localization of the $`\Gamma`$-space of Example 3.14 of the paper, so a further clause says that the two models can be compared (Theorem 5.10 of the paper). A second theorem, `StableAdams.namedObjects`, identifies the target of $`\underline{J}`$ with the even Picard spectrum and shows that $`\psi^q`$ acts on $`\pi_{2n}(\underline{ku}_{(p)})`$ by $`q^n`$. [Solution/StableAdamsSolution.lean](Solution/StableAdamsSolution.lean) proves both theorems.
 
 The spectra and maps in the statement are constructed in this library, not in Mathlib. The end of the challenge file lists them and says what the statement does and does not assert, and [StableAdams/StatementChecks.lean](StableAdams/StatementChecks.lean) proves that they are not degenerate.
 

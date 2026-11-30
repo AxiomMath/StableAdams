@@ -62,7 +62,7 @@ private def evenUnitRetraction :
 variable (q : ℕ) [Fact q.Prime] (hpq : p ≠ q)
   (e : sourceComparison p q) (he : IsZeroSectionZigzag _ _ e)
 
-private abbrev k := placStrictCylinderClassifier p q (fractureToKuIso p q e) hpq
+private abbrev k := placStrictCylinderClassifier p q (fractureToKuIsoOfRow p q e) hpq
 
 /-- The simplicial representative of the derived orbit classifier into the original even zero space. -/
 def placOrbitOmegaZeroToEvenPicardSimplicial :

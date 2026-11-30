@@ -59,7 +59,7 @@ abbrev placProjectiveStrictEntrance : placProjectiveSingular ⟶ raw (placKuBifi
 variable (q : ℕ) [Fact q.Prime] (hpq : p ≠ q) (e : sourceComparison p q)
   (he : IsZeroSectionZigzag _ _ e)
 
-private abbrev strictAdams := (placStrictConjAdams p q (fractureToKuIso p q e) : Spectrum.Hom _ _)
+private abbrev strictAdams := (placStrictConjAdams p q (fractureToKuIsoOfRow p q e) : Spectrum.Hom _ _)
 
 /-- On the universal line the strict marked endomorphism intertwines with actual
 tensor power through the fixed entrance, prior to any choice of classifier. -/
@@ -87,7 +87,7 @@ private def projectiveCylinderHomotopy :
   let i := placProjectiveStrictEntrance p
   let ψ := strictAdams p q e
   let b := strictBase p q e
-  let H := placStrictCylinderPrism_zeroHomotopy ψ (𝟙 (placStrictAdamsCylinder p q (fractureToKuIso p q e)))
+  let H := placStrictCylinderPrism_zeroHomotopy ψ (𝟙 (placStrictAdamsCylinder p q (fractureToKuIsoOfRow p q e)))
   let R := StableAdams.EvenPicardSpectrum.MayRectification.realizedPrism H.h H.h₀ H.h₁
     StableAdams.EvenPicardSpectrum.MayRectification.realizedPrismInterval
   let A := HoLim.Homotopy.postcomp' (placProjectiveToStrictAdams_homotopy p q hpq e he)
