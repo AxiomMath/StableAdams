@@ -22,4 +22,8 @@ theorem stableAdamsConjecture : StableAdamsConjecture := by
   simpa only [placEvenStableQCoordEquiv_apply] using
     homotopyOrbitJ_positive_fromOriginalRankOneSquare p q hpq
 
+/-- The objects named in the theorem: the target of `stableJ` is the even Picard spectrum, and `ψ^q`
+acts on `π_{2n}(ku_(p))` by `q^n`. -/
+theorem namedObjects : NamedObjects := fun p q _ _ hpq ↦ namedObjectsFor p q hpq
+
 end StableAdams.PLocalStableAdamsConjecture

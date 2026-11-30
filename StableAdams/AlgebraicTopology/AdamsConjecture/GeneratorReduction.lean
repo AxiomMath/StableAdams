@@ -53,17 +53,21 @@ theorem plac_target_iff_namedOrbit_coordinate :
       picardPiOneUnitCoordinate (unit_mayUnitVertex p) (StableAdams.GammaSpaceHomotopyTheory.Spectrum.stableHomotopyGroupMap (evenPicardToPicard p) 1
         (stableHomotopyGroupHoMap 1 (homotopyOrbitJ p q hpq) (homotopyOrbitPiOneGenerator p q hpq))) =
         primeLocalUnit p q hpq := by
-  refine ⟨fun target => target.2.2.2.1, fun coordinate => ?_⟩
+  refine ⟨fun target => target.2.2.2.2, fun coordinate => ?_⟩
   obtain ⟨e, he, _⟩ := classicalRow_classifier p q hpq sec
-  refine ⟨⟨e, he⟩, fun f hf => ?_,
-    ⟨kuOrbitRankEquivClosed p q hpq, kuOrbitRankEquivClosed_generator p q hpq⟩, coordinate,
-    classicalUnaryJ p q hpq,
-    StableAdams.EvenPicardSpectrum.MayRectification.rectifiedMayToEvenPicard_weak p,
-    fun grade ↦ classicalRowJ_zero_segalFrameBase p q hpq (stableJ p q hpq) rfl grade,
-    fun e _ n x ↦ placConjAdams_nonnegativeEven p q hpq (fractureToKuIso p q e) n x⟩
+  refine ⟨⟨e, he⟩,
+    ⟨fun grade ↦ classicalRowJ_zero_segalFrameBase p q hpq (stableJ p q hpq) rfl grade,
+      classicalUnaryJ p q hpq⟩,
+    fun f hf => ?_,
+    ⟨kuOrbitRankEquivClosed p q hpq, kuOrbitRankEquivClosed_generator p q hpq⟩, coordinate⟩
   have restriction := homotopyOrbitJ_admittedRestriction p q hpq hf
   refine ⟨?_, restriction⟩
   conv_lhs => rw [← restriction, ← Category.assoc, homotopyOrbitInclusionOfIso_adams]
   exact restriction
+
+include hpq in
+theorem namedObjectsFor : NamedObjectsFor p q :=
+  ⟨StableAdams.EvenPicardSpectrum.MayRectification.rectifiedMayToEvenPicard_weak p,
+    fun e _ n x ↦ placConjAdams_nonnegativeEven p q hpq (fractureToKuIso p q e) n x⟩
 
 end StableAdams.PLocalStableAdamsConjecture

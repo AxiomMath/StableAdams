@@ -2,7 +2,8 @@
   "challenge_module": "StableAdamsChallenge",
   "solution_module": "StableAdamsSolution",
   "theorem_names": [
-    "StableAdams.main"
+    "StableAdams.main",
+    "StableAdams.namedObjects"
   ],
   "permitted_axioms": [
     "propext",

@@ -12,4 +12,9 @@ namespace StableAdams
 theorem stableAdamsConjecture : PLocalStableAdamsConjecture.StableAdamsConjecture :=
   PLocalStableAdamsConjecture.stableAdamsConjecture
 
+/-- The objects named in Theorem PLAC: the target of `J` is the even Picard spectrum of the `p`-local
+sphere, and `ψ^q` acts on `π_{2n}(ku_(p))` by `q^n`. -/
+theorem stableAdamsNamedObjects : PLocalStableAdamsConjecture.NamedObjects :=
+  PLocalStableAdamsConjecture.namedObjects
+
 end StableAdams

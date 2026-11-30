@@ -17,7 +17,9 @@ import StableAdams.Tactic.Extensions
 
 Kitchloo, Theorem 5.12. This file defines the stable map `stableJ`, proves that the classifier is
 natural along zigzags of comparisons, and states the theorem: `StableAdamsConjectureFor p q hpq` for
-fixed primes `p ≠ q`, and `StableAdamsConjecture` for all of them.
+fixed primes `p ≠ q`, and `StableAdamsConjecture` for all of them. `NamedObjectsFor p q` and
+`NamedObjects` state two properties of the objects named in the theorem: the target of `stableJ` is
+the even Picard spectrum, and `ψ^q` acts on `π_{2n}(ku_(p))` by `q^n`.
 
 The statement uses named maps.
 
@@ -115,27 +117,24 @@ abbrev placJFrac : Ho.obj ((reedyZeroSection Bfrac).nabla : Spectrum.{1}) ⟶ Ho
 
 /-! ## The target -/
 
-/-- **The `p`-local stable Adams conjecture** (Kitchloo, Theorem 5.12) for primes `p ≠ q`: a zigzag
+/-- **The `p`-local stable Adams conjecture** (Kitchloo, Theorem 5.12) for primes `p ≠ q`. A zigzag
 comparison `e` of the fracture model with the `p`-localized topological model exists, and
-1. for every such `e`, `stableJ` is invariant under `ψ^q`, read through `e`;
-2. for every such `e`, `homotopyOrbitJ` restricts to `stableJ` along the map to the homotopy orbits
-   of `ψ^q`;
+1. `stableJ` lifts the classical `J`, rank by rank as in the proof of the theorem in the paper: in
+   every rank, the derived zero space of `stableJ` restricts along `frameBarToKuZeroSpace` to the
+   unstable classifying map `gradewiseUnstableJ`, and the unary component of the classifier classifies
+   the localized compactified Borel bundle (`UnaryJIsBorelClassifier`);
+2. for every such `e`, `stableJ` is invariant under `ψ^q`, read through `e`, and `homotopyOrbitJ`
+   restricts to `stableJ` along the map to the homotopy orbits of `ψ^q`;
 3. `π₁(ku_{hψ^q}) ≅ ℤ` by an isomorphism sending the class `homotopyOrbitPiOneGenerator` to `1`, so
    that class is a generator;
-4. `homotopyOrbitJ` sends that class to `q ∈ ℤ_(p)^× = π₁(pic^ev S_(p))`;
-5. (Kitchloo, proof of Theorem 5.12) in every rank, the unary component of the classifier of the
-   localized topological model classifies the localized compactified Borel bundle
-   (`UnaryJIsBorelClassifier`);
-6. (Kitchloo, proof of Theorem 5.12) the map `rectifiedMayToEvenPicard p`, from the spectrum of the May
-   `Γ`-space of the `p`-local 2-sphere to `evenPicardSpectrum p`, is a stable weak equivalence, so the
-   target of `stableJ` is the even Picard spectrum;
-7. in every rank, the derived zero space of `stableJ` restricts along `frameBarToKuZeroSpace` to the
-   unstable classifying map `gradewiseUnstableJ`;
-8. (Kitchloo, Remark 24) for every such `e`, `ψ^q` acts on `π_{2n}(ku_(p))` by `q^n` for every
-   `n ≥ 0`. -/
+4. `homotopyOrbitJ` sends that class to `q ∈ ℤ_(p)^× = π₁(pic^ev S_(p))`. -/
 def StableAdamsConjectureFor : Prop :=
   (∃ e : Ho.obj ((reedyZeroSection Bfrac).nabla : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bcl).nabla : Spectrum.{1}),
       IsZeroSectionZigzag Bfrac Bcl e) ∧
+    ((∀ grade : Vec 1,
+      frameBarToKuZeroSpace p q hpq grade ≫ derivedZeroSpace.map (stableJ p q hpq) =
+        gradewiseUnstableJ p grade) ∧
+      UnaryJIsBorelClassifier p) ∧
     (∀ e : Ho.obj ((reedyZeroSection Bfrac).nabla : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bcl).nabla : Spectrum.{1}),
       IsZeroSectionZigzag Bfrac Bcl e →
         hoConjugate (fractureAdamsOperation p q) (fractureToKuIso p q e) ≫ stableJ p q hpq = stableJ p q hpq ∧
@@ -145,20 +144,28 @@ def StableAdamsConjectureFor : Prop :=
       φ (homotopyOrbitPiOneGenerator p q hpq) = 1) ∧
     picardPiOneUnitCoordinate (unit_mayUnitVertex p) (stableHomotopyGroupMap (evenPicardToPicard p) 1
       (stableHomotopyGroupHoMap 1 (homotopyOrbitJ p q hpq) (homotopyOrbitPiOneGenerator p q hpq))) =
-        primeLocalUnit p q hpq ∧
-    UnaryJIsBorelClassifier p ∧
-    Spectrum.IsStableWeakEquivalence (StableAdams.EvenPicardSpectrum.MayRectification.rectifiedMayToEvenPicard p) ∧
-    (∀ grade : Vec 1,
-      frameBarToKuZeroSpace p q hpq grade ≫ derivedZeroSpace.map (stableJ p q hpq) =
-        gradewiseUnstableJ p grade) ∧
+        primeLocalUnit p q hpq
+
+/-- The final statement for all primes `p ≠ q`. -/
+def StableAdamsConjecture : Prop :=
+  ∀ (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q), StableAdamsConjectureFor p q hpq
+
+/-- Two properties of the objects named in `StableAdamsConjectureFor`, for primes `p ≠ q`:
+1. (Kitchloo, proof of Theorem 5.12) the map `rectifiedMayToEvenPicard p`, from the spectrum of the
+   May `Γ`-space of the `p`-local 2-sphere to `evenPicardSpectrum p`, is a stable weak equivalence, so
+   the target of `stableJ` is the even Picard spectrum;
+2. (Kitchloo, Remark 24) for every zigzag comparison `e`, `ψ^q` acts on `π_{2n}(ku_(p))` by `q^n` for
+   every `n ≥ 0`. -/
+def NamedObjectsFor : Prop :=
+  Spectrum.IsStableWeakEquivalence (StableAdams.EvenPicardSpectrum.MayRectification.rectifiedMayToEvenPicard p) ∧
     ∀ e : Ho.obj ((reedyZeroSection Bfrac).nabla : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bcl).nabla : Spectrum.{1}),
       IsZeroSectionZigzag Bfrac Bcl e →
         ∀ n : ℕ, ∀ x : (kuLocalRankPullback p : Spectrum.{1}).stableHomotopyGroup (2 * (n : ℤ)),
           stableHomotopyGroupHoMap (2 * (n : ℤ)) (hoConjugate (fractureAdamsOperation p q) (fractureToKuIso p q e)) x = q ^ n • x
 
-/-- The final statement for all primes `p ≠ q`. -/
-def StableAdamsConjecture : Prop :=
-  ∀ (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q), StableAdamsConjectureFor p q hpq
+/-- `NamedObjectsFor` for all primes `p ≠ q`. -/
+def NamedObjects : Prop :=
+  ∀ (p q : ℕ) [Fact p.Prime] [Fact q.Prime], p ≠ q → NamedObjectsFor p q
 
 /-! ## The source comparison and `stableJ` -/
 
