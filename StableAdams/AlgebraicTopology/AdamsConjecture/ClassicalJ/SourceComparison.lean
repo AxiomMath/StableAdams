@@ -75,7 +75,9 @@ def classicalRowUnitIso :
     (RelativeCategoryHammocks.levelWeak_le_stableWeak
       (nabla_isLevelWeakEquivalence _ (zeroNat_level_weak_of_isEquiv (ηR.app Bcl) (isEquiv_ηR Bcl))))
 
-/-- The source comparison of the localized row, pinned on both legs of the rank pullback. -/
+/-- The source comparison of the localized row: the inverse of its comparison with the rank
+pullback, followed by the Reedy unit. It is compatible with the integral rank map
+(`kuIsoLocalizedBGL_integral`). -/
 def kuIsoLocalizedBGL :
     Ho.obj (kuLocalRankPullback p : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bcl).nabla : Spectrum.{1}) :=
   (localizedRowRankPullbackIso p analyticBaseVertex).symm ≪≫ classicalRowUnitIso p

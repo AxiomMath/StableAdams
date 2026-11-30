@@ -203,6 +203,37 @@ theorem coordWith_apply (ι : (Φ p).obj X ≅ (𝟙_ (HP p) : (cofLocW p).Local
     coordWith p ι f =
       StableAdams.LocalSphereUnitEndomorphism.unitEndEquiv p (.of (ι.inv ≫ (Φ p).map f.asHom ≫ ι.hom)) := rfl
 
+private theorem conj_change {C : Type*} [Category C] {Y Z : C} (ι ι' : Y ≅ Z) (m : Y ⟶ Y) :
+    ι'.inv ≫ m ≫ ι'.hom = (ι'.inv ≫ ι.hom) ≫ (ι.inv ≫ m ≫ ι.hom) ≫ (ι.inv ≫ ι'.hom) := by
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+
+private theorem conj_unit {C : Type*} [Category C] {Y Z : C} (ι ι' : Y ≅ Z) :
+    (ι'.inv ≫ ι.hom) ≫ (ι.inv ≫ ι'.hom) = 𝟙 Z := by
+  simp only [Category.assoc, Iso.hom_inv_id_assoc, Iso.inv_hom_id]
+
+/-- **The coordinate does not depend on the image isomorphism**, because `End (𝟙_ (HP p))` is
+commutative. -/
+theorem coordWith_eq (ι ι' : (Φ p).obj X ≅ (𝟙_ (HP p) : (cofLocW p).Localization)) :
+    coordWith p ι = coordWith p ι' := by
+  refine MulEquiv.ext fun f => ?_
+  rw [coordWith_apply, coordWith_apply]
+  let U := StableAdams.LocalSphereUnitEndomorphism.unitEndEquiv p
+  let a : (𝟙_ (HP p) : (cofLocW p).Localization) ⟶ 𝟙_ (HP p) := ι'.inv ≫ ι.hom
+  let b : (𝟙_ (HP p) : (cofLocW p).Localization) ⟶ 𝟙_ (HP p) := ι.inv ≫ ι'.hom
+  let g : (𝟙_ (HP p) : (cofLocW p).Localization) ⟶ 𝟙_ (HP p) := ι.inv ≫ (Φ p).map f.asHom ≫ ι.hom
+  have hc (x y : (𝟙_ (HP p) : (cofLocW p).Localization) ⟶ 𝟙_ (HP p)) :
+      U (.of (x ≫ y)) = U (.of x) * U (.of y) :=
+    StableAdams.LocalSphereUnitEndomorphism.unitEndEquiv_comp p (.of x) (.of y)
+  have hg : ι'.inv ≫ (Φ p).map f.asHom ≫ ι'.hom = a ≫ g ≫ b := conj_change ι ι' _
+  have hab : a ≫ b = 𝟙 _ := conj_unit ι ι'
+  have e1 : U (.of (ι'.inv ≫ (Φ p).map f.asHom ≫ ι'.hom)) = U (.of (a ≫ g ≫ b)) :=
+    congrArg (fun m => U (.of m)) hg
+  have e5 : U (.of (a ≫ b)) = 1 :=
+    (congrArg (fun m => U (.of m)) hab).trans (StableAdams.LocalSphereUnitEndomorphism.unitEndEquiv_id p)
+  exact (e1.trans ((hc a (g ≫ b)).trans ((congrArg (U (.of a) * ·) (hc g b)).trans
+    ((mul_left_comm _ _ _).trans ((congrArg (U (.of g) * ·) ((hc a b).symm.trans e5)).trans
+      (mul_one _)))))).symm
+
 end Coord
 
 /-- **The coordinate of the actual original unit**: `End (vF (coreVertex uU)) ≃* Z_(p)`. -/
@@ -211,6 +242,15 @@ def origUnitEndCoord {uU : InvertibleComponents.vertex (StableAdams.PicardFundam
     End (StableAdams.PicardFundamentalGroup.vF (Pp p) (hmP p) (StableAdams.PicardFundamentalGroup.coreVertex (Pp p) (hmP p) uU)) ≃*
       StableAdams.ArithmeticFractureSquare.PLocal.R p :=
   coordWith p (unitImageIso p hU)
+
+/-- The coordinate of the unit is the coordinate through any image isomorphism: it does not depend
+on the isomorphism chosen in `unitImageIso`. -/
+theorem origUnitEndCoord_eq_coordWith {uU : InvertibleComponents.vertex (StableAdams.PicardFundamentalGroup.qP (Pp p) (hmP p)) 1}
+    (hU : InvertibleComponents.Unit (StableAdams.PicardFundamentalGroup.qP (Pp p) (hmP p)) uU)
+    (ι : (Φ p).obj (StableAdams.PicardFundamentalGroup.vF (Pp p) (hmP p) (StableAdams.PicardFundamentalGroup.coreVertex (Pp p) (hmP p) uU)) ≅
+      (𝟙_ (HP p) : (cofLocW p).Localization)) :
+    origUnitEndCoord p hU = coordWith p ι :=
+  coordWith_eq p _ _
 
 /-- **The automorphism coordinate** `Aut (vF (coreVertex uU)) ≃* Z_(p)ˣ`. -/
 def origUnitAutCoord {uU : InvertibleComponents.vertex (StableAdams.PicardFundamentalGroup.qP (Pp p) (hmP p)) 1}

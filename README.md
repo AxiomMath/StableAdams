@@ -52,7 +52,7 @@ The original copyright and author notices are kept in the source files.
 
 [Challenge/StableAdamsChallenge.lean](Challenge/StableAdamsChallenge.lean) states the theorem as `StableAdams.main`, with one clause for each part of Theorem 5.12:
 
-1. $`\underline{J}`$ lifts the classical $`J`$. As in the proof in the paper, this is stated rank by rank: on the classifying space of rank $`n`$, the zero space of $`\underline{J}`$ is the unstable $`J`$ of rank $`n`$.
+1. $`\underline{J}`$ lifts the classical $`J`$. It is the classifier of the $`p`$-localization of the compactified universal bundles of Example 3.14 of the paper. As in the proof in the paper, this is also stated rank by rank: on the classifying space of rank $`n`$, the zero space of $`\underline{J}`$ is the classifying map of the $`p`$-localized compactified universal bundle of rank $`n`$, section included.
 2. $`\underline{J}`$ is invariant under $`\psi^q`$ and factors through $`\underline{J}_q`$.
 3. $`\pi_1(\underline{ku}_{h\psi^q}) = \mathbb{Z}`$, with a named generator.
 4. $`\underline{J}_q`$ sends that generator to $`q`$.

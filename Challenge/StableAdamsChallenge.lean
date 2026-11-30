@@ -14,7 +14,7 @@ the `ψ^q`-action on `ku_(p)`. Furthermore, `J_q` sends a generator of `π₁(ku
 `q ∈ ℤ_(p)^× = π₁(pic^ev S_(p))`.
 
 `StableAdams.main` states this theorem, with one clause for each part of it. `StableAdams.namedObjects`
-states two facts that identify the target of `J` and the operation `ψ^q` with those of the paper.
+states two facts that calibrate the target of `J` and the operation `ψ^q` against those of the paper.
 `Solution/StableAdamsSolution.lean` proves both.
 
 The spectra and maps in the statement are constructed in this library, not in Mathlib. The end of this
@@ -47,6 +47,11 @@ local notation "localizedBGL" =>
       (EtaleHomotopyType.RigidNerveEtaleComparison.singularAnalyticRealization (𝟭 SSet))
       ArithmeticFractureSquare.ClassicalAdams.RankOneFractureMappingTorus.analyticBaseVertex)
 
+/-- The `p`-localization of the `Γ`-space with rigid sections `BGL^top(ℂ, S)` of Example 3.14. -/
+local notation "compactifiedBGL" =>
+  ArithmeticFractureSquare.RigidReedyU.PLoc.componentwisePLocalization p
+    ArithmeticFractureSquare.Coherent.compactifiedGLRigidSections
+
 set_option quotPrecheck false in
 /-- The spectrum of the fracture model, in the stable homotopy category. -/
 local notation "fractureKU" => Ho.obj (GammaSpace.nabla (reedyZeroSection fractureBGL) : Spectrum.{1})
@@ -54,6 +59,10 @@ local notation "fractureKU" => Ho.obj (GammaSpace.nabla (reedyZeroSection fractu
 set_option quotPrecheck false in
 /-- The spectrum of the topological model, in the stable homotopy category. -/
 local notation "localizedKU" => Ho.obj (GammaSpace.nabla (reedyZeroSection localizedBGL) : Spectrum.{1})
+
+set_option quotPrecheck false in
+/-- The spectrum of the `p`-localization of Example 3.14, in the stable homotopy category. -/
+local notation "compactifiedKU" => Ho.obj (GammaSpace.nabla (reedyZeroSection compactifiedBGL) : Spectrum.{1})
 
 /-- `ψ^q` on `ku_(p)`, read through a comparison `e` of the two models. -/
 local notation "ψ[" e "]" => hoConjugate (fractureAdamsOperation p q) (fractureToKuIso p q e)
@@ -64,14 +73,22 @@ theorem main :
     -- topological model. A comparison of the two models exists, and the clauses below that involve
     -- `ψ^q` hold for every such comparison.
     (∃ e : fractureKU ≅ localizedKU, IsZeroSectionZigzag fractureBGL localizedBGL e) ∧
-    -- 1. `J` lifts the classical `J : ℤ × BU_(p) → Pic^ev S_(p)`. As in the proof in the paper, this is
-    -- stated rank by rank: on the classifying space of rank `n`, the zero space of `J` is the unstable
-    -- `J` of rank `n`, which classifies the `p`-localized sphere bundle obtained from the universal
-    -- rank `n` complex vector bundle by compactifying its fibres.
-    ((∀ grade : ConnectiveComplexKTheory.GammaSpaceRigidSections.Vec 1,
-      frameBarToKuZeroSpace p q hpq grade ≫ derivedZeroSpace.map (stableJ p q hpq) =
-        gradewiseUnstableJ p grade) ∧
-      UnaryJIsBorelClassifier p) ∧
+    -- 1. `J` lifts the classical `J : ℤ × BU_(p) → Pic^ev S_(p)`.
+    -- (a) The topological model is, as a `Γ`-space with rigid sections, the `p`-localization of
+    --     `BGL^top(ℂ, S)` of Example 3.14 (Theorem 5.10), and under every such comparison `J` is the
+    --     classifier of that `p`-localization.
+    -- (b) As in the proof in the paper, rank by rank: on the rank `n` base of the topological model,
+    --     mapped to `Ω^∞ ku_(p)` by the group-completion map, the zero space of `J` is the classifying
+    --     map of the rank `n` fibration.
+    -- (c) That map classifies the `p`-localized sphere bundle obtained from the universal rank `n`
+    --     complex vector bundle by compactifying its fibres, with its section at infinity.
+    ((∃ e : localizedKU ≅ compactifiedKU, IsZeroSectionZigzag localizedBGL compactifiedBGL e) ∧
+      (∀ e : localizedKU ≅ compactifiedKU, IsZeroSectionZigzag localizedBGL compactifiedBGL e →
+        (kuIsoLocalizedBGL p).hom ≫ e.hom ≫ compactifiedGLJ p q hpq = stableJ p q hpq) ∧
+      (∀ grade : ConnectiveComplexKTheory.GammaSpaceRigidSections.Vec 1,
+        rankBaseToKuZeroSpace p grade ≫ derivedZeroSpace.map (stableJ p q hpq) =
+          (rankBarBaseIso p q hpq grade).inv ≫ rankClassifierToPicard p grade) ∧
+      UnaryJClassifiesBorelBundle p) ∧
     -- 2. `J` is invariant under `ψ^q`, and `J` factors through the map `J_q` from the homotopy orbits
     -- `ku_{hψ^q}` of `ψ^q`.
     (∀ e : fractureKU ≅ localizedKU, IsZeroSectionZigzag fractureBGL localizedBGL e →
@@ -126,8 +143,8 @@ in the namespace `StableAdams.PLocalStableAdamsConjecture`.
   `kuLoc (pUFunctor p)` of the componentwise `p`-localized `Γ`-space of complex vector spaces (whose
   `π₀` is `ℤ`) but `kSup p` (`KTheory/Connective/Localization/RankPullback/CentralFactorization.lean`),
   a spectrum over `Hℤ_(p)` constructed from it. `kuLocalRankPullback p` has the homotopy groups of
-  the paper's `ku_(p)`: `ℤ` in degree `0`, `ℤ_(p)` in each positive even degree, `0` otherwise
-  (`StableAdams/StatementChecks.lean`, relative to the repository root).
+  the paper's `ku_(p)`, as abstract groups: `ℤ` in degree `0`, `ℤ_(p)` in each positive even degree,
+  `0` otherwise (`StableAdams/StatementChecks.lean`, relative to the repository root).
 * `evenPicardSpectrum p` (`Picard/UnitComponent/StableLoopCoordinate.lean`): `pic^ev S_(p)`, the
   homotopy pullback of the rank map `pic S_(p) ⟶ Hℤ` along multiplication by two on `Hℤ`.
   `evenPicardToPicard p` is its projection to `pic S_(p)`.
@@ -144,6 +161,11 @@ in the namespace `StableAdams.PLocalStableAdamsConjecture`.
   (`AdamsConjecture/FractureSquare/PLocalization/Basic.lean`,
   `AdamsConjecture/ComparisonZigzag/ThreeRows.lean`): the `Γ`-space with rigid sections of the pairs
   `(Dⁿ, GL_n)` of complex analytic spaces, `p`-localized on each rigid section.
+* `compactifiedGLRigidSections`
+  (`AdamsConjecture/LocalizedBGL/ZeroSection/LocalizedZigzagSpan.lean`): the `Γ`-space with rigid
+  sections `BGL^top(ℂ, S)` of Example 3.14, May's construction on the graded topological permutative
+  category of the spheres `(ℂⁿ)⁺` with the action of `GL_n(ℂ)`. `compactifiedBGL` above is its
+  `p`-localization on each rigid section.
 * `reedyZeroSection B` (`AdamsConjecture/JClassifier/ZigzagInvariance.lean`): the zero-section
   `Γ`-space of the Reedy replacement of `B`. `GammaSpace.nabla` (`GammaSpace/Basic.lean`) is Segal's
   spectrum of a `Γ`-space.
@@ -166,18 +188,35 @@ in the namespace `StableAdams.PLocalStableAdamsConjecture`.
   of `kuIsoLocalizedBGL p`, the classifier `stableMayClassifier` of the topological model as a
   sectioned fibration with fibres the smash powers of the `p`-local 2-sphere, and
   `mayToEvenPicardHo p`.
+* `compactifiedGLJ p q hpq` (`AdamsConjecture/Statement.lean`): the classifier `stableMayClassifier`
+  of `compactifiedBGL`, followed by `mayToEvenPicardHo p`. `kuIsoLocalizedBGL p`
+  (`AdamsConjecture/ClassicalJ/SourceComparison.lean`) is the comparison of `ku_(p)` with the spectrum
+  of the topological model.
 * `homotopyOrbitJ p q hpq` (`AdamsConjecture/StableJHomomorphism/OrbitJMap.lean`): the map `J_q`
   from the homotopy orbits of `fractureAdamsOperation p q`, namely `homotopyOrbitMayClassifier`
   followed by `mayToEvenPicardHo p`.
 
 ### The remaining names, by clause
 
-1. `Vec 1` (`GammaSpace/RigidSection/Basic.lean`) is the type of ranks, `ℕ`. `frameBarToKuZeroSpace`
-   and `gradewiseUnstableJ` (`AdamsConjecture/ZeroSpace/ClassicalJ.lean`) map the classifying space of
-   rank `n` to `Ω^∞ ku_(p)` and, by the unstable classifying map, to `Ω^∞ pic^ev S_(p)`.
-   `UnaryJIsBorelClassifier p` (`AdamsConjecture/ClassicalJ/LocalizedBorelBundle.lean`): for every
-   rank `n`, the `p`-localized Borel construction of `GL_n(ℂ)` on the sphere `(ℂⁿ)⁺` is weakly
-   equivalent, as a map of spaces, to the fibration classified by the rank `n` part of the classifier.
+1. `Vec 1` (`GammaSpace/RigidSection/Basic.lean`) is the type of ranks, `ℕ`. For a rank `n`
+   (`AdamsConjecture/ZeroSpace/ClassicalJ.lean`):
+   * `rankBase p n` is the rank `n` component of the level-one space of the `Γ`-space
+     `reedyZeroSection localizedBGL`, a model of `(BGL_n(ℂ))_(p)`. `rankBaseToKuZeroSpace p n` maps it
+     to `Ω^∞ ku_(p)` by the group-completion map of that `Γ`-space followed by `kuIsoLocalizedBGL p`.
+   * `rankBar p n` is the two-sided bar construction `support ↦ B(X^support, G, P)` of Theorem A.3 for
+     the rank `n` fibration, with total space at the full support and base at the zero support.
+     `rankBarBaseIso` identifies its base with `rankBase p n` in the homotopy category of spaces, by
+     the bar evaluation and the unit `K ⟶ Sing |K|`.
+   * `rankClassifierToPicard p n` is the classifier `frameJ` of the bar model on its base, which
+     forgets the principal coefficient `P`, followed by the map to `Ω^∞ pic^ev S_(p)`.
+
+   `UnaryJClassifiesBorelBundle p` (`AdamsConjecture/ClassicalJ/LocalizedBorelBundle.lean`) says, for
+   every rank `n`: the rank `n` fibration of the topological model with its section is connected to
+   the `p`-localized Borel construction of `GL_n(ℂ)` on the sphere `(ℂⁿ)⁺`, with its section at
+   infinity (`localizedBorelDiagram`), by a zigzag of maps of sectioned diagrams that are weak
+   equivalences on total spaces and on bases (`SectionedDiagramZigzag`); the bar evaluation is such a
+   map; and the square formed by the classifier and the two projections to the base is homotopy
+   cartesian.
 3. `homotopyOrbitPiOneGenerator p q hpq` (`AdamsConjecture/AdamsOrbit/Generator/ClosingEdge.lean`) is
    the class of the closing loop at a rank-one vertex, in `π₁` of
    `homotopyOrbits (fractureAdamsOperation p q)`, the homotopy orbits defined above.
@@ -186,26 +225,37 @@ in the namespace `StableAdams.PLocalStableAdamsConjecture`.
    (`AdamsConjecture/StableJHomomorphism/PrimeUnit.lean`) is `q` as a unit of `ℤ_(p)`.
 
 In `namedObjects`, `rectifiedMayToEvenPicard p`
-(`AdamsConjecture/PicardComparison/EvenDegree/StableLegs.lean`) is the map from the spectrum of the
-`Γ`-space of self-equivalences of smash powers of the `p`-local 2-sphere to `evenPicardSpectrum p`;
-it is the right leg of `mayToEvenPicardHo p`.
+(`AdamsConjecture/PicardComparison/EvenDegree/StableLegs.lean`) is the right leg of the roof
+`mayToEvenPicardHo p`. Its source is the spectrum `mayApex p` of a rectification of the `Γ`-space of
+self-equivalences of smash powers of the `p`-local 2-sphere, and its target is `evenPicardSpectrum p`.
+The left leg of the roof, from `mayApex p` to the spectrum of that `Γ`-space, is a stable equivalence
+(`sphereMayOperatorBarToZeroSection_weak`), which the definition of `mayToEvenPicardHo p` uses.
 
 ## What the statement does and does not assert
 
 * The clauses involving `ψ^q` hold for every comparison `e` of the two models, and the setup clause
   says that one exists. `ψ^q` acts on `ku_(p)` only in the stable homotopy category, through such an
   `e`, and the homotopy orbits are formed on the fracture model.
-* `kuIsoLocalizedBGL p` cancels in every clause, so the statement concerns the spectrum of the
-  topological model; `ku_(p)` enters through that isomorphism, which no clause constrains, and through
-  its homotopy groups in `namedObjects`.
-* Clause 1 expresses that `J` lifts the classical `J : ℤ × BU_(p) → Pic^ev S_(p)` rank by rank, as
-  the proof of the theorem in the paper does: on the classifying space of each rank `n`, `Ω^∞ J` is
-  the unstable classifier, which classifies the `p`-localized Borel sphere bundle up to weak
-  equivalence of maps. The paper then identifies `Ω^∞ ku_(p)` with `ℤ × BU_(p)` as the group
-  completion of the classifying spaces of all ranks; that identification is not part of the
-  statement. `UnaryJIsBorelClassifier` determines the rank-`n` classifier only up to
-  self-equivalences of the base, and its second clause is an identity proved for every input
-  (`frameBaseJ_eq_zeroMayClassifierGrade`).
+* The source `ku_(p)` enters through `kuIsoLocalizedBGL p`, an explicit composite of isomorphisms
+  induced by maps of `Γ`-spaces and by the comparison with the rank pullback. It cancels in every
+  clause, so the statement concerns the spectrum of the topological model. No clause constrains this
+  isomorphism; that it is the natural comparison rests on its construction. `ku_(p)` also enters
+  through its homotopy groups in `namedObjects`.
+* Clause 1 expresses that `J` lifts the classical `J : ℤ × BU_(p) → Pic^ev S_(p)`.
+  * Part (a) is Theorem 5.10 and the definition of `J` in the paper: the fibration that `J` classifies
+    is the `p`-localization of the compactified universal bundles of Example 3.14, as a `Γ`-space with
+    rigid sections, and `J` is its classifier under every comparison.
+  * Parts (b) and (c) are the rank-by-rank statement in the proof of the theorem: on the rank `n`
+    base, `Ω^∞ J` is the classifying map of the rank `n` fibration, and that fibration is the
+    `p`-localized Borel sphere bundle with its section. Part (b) is stated on the rank `n` component
+    of the `Γ`-space of the topological model itself; the bar model enters only through
+    `rankBarBaseIso`.
+  * The paper then identifies `Ω^∞ ku_(p)` with `ℤ × BU_(p)` as the group completion of the
+    classifying spaces of all ranks; that identification is not part of the statement.
+  * The comparisons in parts (a) and (c) are asserted to exist. The statement does not name them, and
+    it does not say that the equivalence of bases in (c) is the one induced by a comparison in (a).
+  * In part (c) the homotopy cartesian square is the one over the projections; compatibility of the
+    bar classifier with the sections is not stated.
 * In clause 2, invariance follows from the factorization (`homotopyOrbitInclusionOfIso_adams`), and
   it also holds with any self-equivalence of the fracture model in place of
   `fractureAdamsOperation p q`, by naturality of the classifier, as in the paper.
@@ -226,7 +276,8 @@ it is the right leg of `mayToEvenPicardHo p`.
   Since `π_{2n}(ku_(p)) ≅ ℤ_(p)` for `n ≥ 1`, it is not vacuous, and `ψ^q` is not the identity
   (`adamsOperation_ne_id`).
 * `StableAdams/StatementChecks.lean` (relative to the repository root) proves that the named objects
-  are not degenerate: the homotopy groups of `ku_(p)`, connectivity and `π₀` of `pic^ev S_(p)`, that
+  are not degenerate: the homotopy groups of `ku_(p)` as abstract groups, connectivity and `π₀` of
+  `pic^ev S_(p)`, that
   the coordinate in clause 4 is a bijection onto `ℤ_(p)^×`, that the Picard spectrum is formed in a
   homotopy category with `End(𝟙) ≅ ℤ_(p)`, that `q ≠ 1`, that `J_q` is nonzero on the generator, and
   that `ψ^q` is not the identity. These checks do not determine `J`, `J_q` or `ψ^q`, whose meaning
@@ -234,8 +285,14 @@ it is the right leg of `mayToEvenPicardHo p`.
 * The library proves that `main` is equivalent to clause 4
   (`plac_target_iff_namedOrbit_coordinate`, `AdamsConjecture/GeneratorReduction.lean`): the other
   clauses are theorems about the definitions.
-* `wittComplexEmbedding q`, the vertex and closing loop in `homotopyOrbitPiOneGenerator`, and a path
-  in `picardPiOneUnitCoordinate` are chosen by `Classical.choice`.
+* These are chosen by `Classical.choice`: `wittComplexEmbedding q`; the vertex and closing loop in
+  `homotopyOrbitPiOneGenerator`; and, in `picardPiOneUnitCoordinate`, a path to the unit vertex, an
+  isomorphism of the unit vertex with the unit object (`unitImageIso`) and a quasi-inverse of an
+  equivalence of homotopy categories (`lamEquiv`). The class of the generator does not depend on the
+  vertex and loop (`kappa_closing_stableTrace_at`). The coordinate does not depend on the path
+  (`stableTrace_fundamental_transport_to_zero`) or on the isomorphism
+  (`origUnitEndCoord_eq_coordWith`), because `End(𝟙) ≅ ℤ_(p)` is commutative. The same reasoning
+  applies to the quasi-inverse; the library does not state that.
 -/
 
 end StableAdams

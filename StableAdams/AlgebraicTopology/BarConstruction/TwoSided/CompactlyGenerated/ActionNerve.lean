@@ -36,7 +36,9 @@ structure RightAction (X G : Type u) [Monoid G] where
 
 variable {X G : Type u} [TopologicalSpace X] [TopologicalSpace G] [Monoid G]
 
-/-- Hypotheses making `X` with a right `G`-action into CGWH action data. -/
+/-- Hypotheses making `X` with a right `G`-action into compactly generated action data:
+multiplication and action are continuous on the `k`-ified products. No weak Hausdorff condition is
+included. -/
 structure KRightAction (X G : Type u) [TopologicalSpace X] [TopologicalSpace G] [Monoid G]
     extends RightAction X G where
   continuous_mul : KContinuous₂ (fun g h : G => g * h)

@@ -97,6 +97,7 @@ variable (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
 local notation "Bfrac" => arithmeticFractureBGL p (StableAdams.ArithmeticFractureSquare.wittComplexEmbedding q)
   (completedPointBaseVertex p) (pairingBaseVertex p) (etaleBaseVertex p) (etaleBaseVertex p) (etaleBaseVertex p)
 local notation "Bcl" => PLoc.componentwisePLocalization p (glDiskRigidSections (singularAnalyticRealization (𝟭 SSet)) analyticBaseVertex)
+local notation "Bex" => PLoc.componentwisePLocalization p StableAdams.ArithmeticFractureSquare.Coherent.compactifiedGLRigidSections
 local notation "Xs" => singularLocalTwoSphere p
 local notation "hRfrac" => isSectioned_reedyFibrant_arithmeticFractureBGL p q hpq
 local notation "hRcl" => isSectioned_reedyFibrant_localizedBGL p q hpq (isSectioned_reedyFibrant_arithmeticFractureBGL p q hpq)
@@ -107,6 +108,37 @@ local notation "hRcl" => isSectioned_reedyFibrant_localizedBGL p q hpq (isSectio
 topological model, the classifier of that model, and the comparison with the even Picard spectrum. -/
 def stableJ : Ho.obj (kuLocalRankPullback p : Spectrum.{1}) ⟶ Ho.obj (evenPicardSpectrum p) :=
   (kuIsoLocalizedBGL p).hom ≫ stableMayClassifier Bcl Xs hRcl ≫ mayToEvenPicardHo p
+
+include hpq in
+/-- **Theorem 5.10, second property**, for the `p`-localization of `BGL^top(ℂ, S)` of Example 3.14:
+its Reedy replacement is a sectioned fibration with fibres the smash powers of the `p`-local
+2-sphere. -/
+theorem isSectioned_reedyFibrant_compactifiedGL : IsSectioned Xs (RF.obj Bex) :=
+  (replaced_isSectioned_zigzag
+    (StableAdams.ArithmeticFractureSquare.Coherent.localizedTopRow_weaklyEquivalent_compactifiedGL p analyticBaseVertex) Xs).1 hRcl
+
+/-- The classical stable `J`: the classifier of the `p`-localization of the compactified universal
+bundles `BGL^top(ℂ, S) → BGL^top(ℂ)` of Example 3.14, as a sectioned fibration with fibres the smash
+powers of the `p`-local 2-sphere, followed by the comparison with the even Picard spectrum. -/
+def compactifiedGLJ : Ho.obj ((reedyZeroSection Bex).nabla : Spectrum.{1}) ⟶ Ho.obj (evenPicardSpectrum p) :=
+  stableMayClassifier Bex Xs (isSectioned_reedyFibrant_compactifiedGL p q hpq) ≫ mayToEvenPicardHo p
+
+include hpq in
+/-- A zigzag comparison of the topological model with the `p`-localization of Example 3.14 exists. -/
+theorem exists_compactifiedGL_zigzag :
+    ∃ e : Ho.obj ((reedyZeroSection Bcl).nabla : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bex).nabla : Spectrum.{1}),
+      IsZeroSectionZigzag Bcl Bex e := by
+  obtain ⟨e, he, -⟩ := stableMayClassifier_zigzag
+    (StableAdams.ArithmeticFractureSquare.Coherent.localizedTopRow_weaklyEquivalent_compactifiedGL p analyticBaseVertex)
+    Xs hRcl (isSectioned_reedyFibrant_compactifiedGL p q hpq)
+  exact ⟨e, he⟩
+
+/-- Along any zigzag, `stableJ` is the classical stable `J` of Example 3.14. -/
+theorem stableJ_eq_compactifiedGLJ {e} (he : IsZeroSectionZigzag Bcl Bex e) :
+    (kuIsoLocalizedBGL p).hom ≫ e.hom ≫ compactifiedGLJ p q hpq = stableJ p q hpq := by
+  unfold compactifiedGLJ stableJ
+  rw [← Category.assoc e.hom,
+    stableMayClassifier_zigzag_all he Xs hRcl (isSectioned_reedyFibrant_compactifiedGL p q hpq)]
 
 /-- The classifier of the fracture model followed by the roof. -/
 abbrev placJFrac : Ho.obj ((reedyZeroSection Bfrac).nabla : Spectrum.{1}) ⟶ Ho.obj (evenPicardSpectrum p) :=
@@ -119,10 +151,14 @@ abbrev placJFrac : Ho.obj ((reedyZeroSection Bfrac).nabla : Spectrum.{1}) ⟶ Ho
 
 /-- **The `p`-local stable Adams conjecture** (Kitchloo, Theorem 5.12) for primes `p ≠ q`. A zigzag
 comparison `e` of the fracture model with the `p`-localized topological model exists, and
-1. `stableJ` lifts the classical `J`, rank by rank as in the proof of the theorem in the paper: in
-   every rank, the derived zero space of `stableJ` restricts along `frameBarToKuZeroSpace` to the
-   unstable classifying map `gradewiseUnstableJ`, and the unary component of the classifier classifies
-   the localized compactified Borel bundle (`UnaryJIsBorelClassifier`);
+1. `stableJ` lifts the classical `J`. A zigzag comparison of the topological model with the
+   `p`-localization of `BGL^top(ℂ, S)` of Example 3.14 exists (Theorem 5.10), and along every such
+   comparison `stableJ` is `compactifiedGLJ`, the classifier of that `p`-localization. Rank by rank,
+   as in the proof of the theorem in the paper: in
+   every rank, the derived zero space of `stableJ` restricts along `rankBaseToKuZeroSpace`, the standard
+   map of the rank-`n` base to `Ω^∞ ku_(p)`, to the classifying map of the bar model of the rank-`n`
+   fibration (`rankBarBaseIso`, `rankClassifierToPicard`), and that classifying map classifies the
+   localized compactified Borel bundle, section included (`UnaryJClassifiesBorelBundle`);
 2. for every such `e`, `stableJ` is invariant under `ψ^q`, read through `e`, and `homotopyOrbitJ`
    restricts to `stableJ` along the map to the homotopy orbits of `ψ^q`;
 3. `π₁(ku_{hψ^q}) ≅ ℤ` by an isomorphism sending the class `homotopyOrbitPiOneGenerator` to `1`, so
@@ -131,10 +167,15 @@ comparison `e` of the fracture model with the `p`-localized topological model ex
 def StableAdamsConjectureFor : Prop :=
   (∃ e : Ho.obj ((reedyZeroSection Bfrac).nabla : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bcl).nabla : Spectrum.{1}),
       IsZeroSectionZigzag Bfrac Bcl e) ∧
-    ((∀ grade : Vec 1,
-      frameBarToKuZeroSpace p q hpq grade ≫ derivedZeroSpace.map (stableJ p q hpq) =
-        gradewiseUnstableJ p grade) ∧
-      UnaryJIsBorelClassifier p) ∧
+    ((∃ e : Ho.obj ((reedyZeroSection Bcl).nabla : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bex).nabla : Spectrum.{1}),
+        IsZeroSectionZigzag Bcl Bex e) ∧
+      (∀ e : Ho.obj ((reedyZeroSection Bcl).nabla : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bex).nabla : Spectrum.{1}),
+        IsZeroSectionZigzag Bcl Bex e →
+          (kuIsoLocalizedBGL p).hom ≫ e.hom ≫ compactifiedGLJ p q hpq = stableJ p q hpq) ∧
+      (∀ grade : Vec 1,
+        rankBaseToKuZeroSpace p grade ≫ derivedZeroSpace.map (stableJ p q hpq) =
+          (rankBarBaseIso p q hpq grade).inv ≫ rankClassifierToPicard p grade) ∧
+      UnaryJClassifiesBorelBundle p) ∧
     (∀ e : Ho.obj ((reedyZeroSection Bfrac).nabla : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bcl).nabla : Spectrum.{1}),
       IsZeroSectionZigzag Bfrac Bcl e →
         hoConjugate (fractureAdamsOperation p q) (fractureToKuIso p q e) ≫ stableJ p q hpq = stableJ p q hpq ∧

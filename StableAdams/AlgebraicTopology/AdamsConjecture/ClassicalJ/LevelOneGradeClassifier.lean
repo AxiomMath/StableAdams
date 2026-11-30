@@ -50,15 +50,6 @@ theorem unaryClassifier_grade :
   intro point
   rfl
 
-/-- Inserting the zero-support pole identifies the base classifying map with the
-unary component of the literal `Γ`-classifier. -/
-theorem unaryClassifier_frameBase :
-    framePole A X grade (zeroRS 1) ≫ rfZeroRigidBarGradeInclusion A X hR grade ≫
-      PtSSet.toSSet.map ((rfZeroRigidBarMayClassifier A X hR).hom.app (FinPt.of 1)) =
-    frameBaseJ A X grade ≫
-      zeroCoefficientTargetInclusion (mayRigSObjK (selfEqFixedSmash X)) 1 grade := by
-  rw [unaryClassifier_grade, ← Category.assoc, ← frameBaseJ_eq_zeroMayClassifierGrade]
-
 variable (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
 
 end StableAdams.PLocalStableAdamsConjecture

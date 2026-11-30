@@ -73,41 +73,4 @@ theorem frameBaseProj_rigidRetr (S : RS 1) :
   rw [← KArrowFunctor.singNerveMap_comp]
   rfl
 
-theorem frameBaseProj_framePole_zero (S : RS 1) :
-    frameBaseProj A X J S ≫ framePole A X J (zeroRS 1) =
-      (RB).map (retr (zeroRS_le 1 S)) := by
-  rw [← frameBaseProj_rigidRetr, Category.assoc, frameZero_proj_pole]
-  exact Category.comp_id _
-
-/-- The realized evaluation into the actual RF section, with the singular counit applied. -/
-def frameEvalTop (S : RS 1) : SSet.toTop.obj ((RB).obj S) ⟶ SSet.toTop.obj (((R).X.sec 1 J).obj S) :=
-  SSet.toTop.map (rigidEvalAug R X J S) ≫
-    sSetTopAdj.counit.app (SSet.toTop.obj (((R).X.sec 1 J).obj S))
-
-theorem frameEvalTop_natural {S T : RS 1} (g : S ⟶ T) :
-    frameEvalTop A X J S ≫ SSet.toTop.map (((R).X.sec 1 J).map g) =
-      SSet.toTop.map ((RB).map g) ≫ frameEvalTop A X J T := by
-  have he : (RB).map g ≫ rigidEvalAug R X J T =
-      rigidEvalAug R X J S ≫ TopCat.toSSet.map (SSet.toTop.map (((R).X.sec 1 J).map g)) :=
-    (rigidEvalNat R X J).naturality g
-  have hc := sSetTopAdj.counit.naturality (SSet.toTop.map (((R).X.sec 1 J).map g))
-  simp only [Functor.comp_map, Functor.id_map] at hc
-  unfold frameEvalTop
-  rw [Category.assoc, ← hc, ← Category.assoc, ← SSet.toTop.map_comp, ← he,
-    SSet.toTop.map_comp, Category.assoc]
-
-/-- Evaluation on the unrigidified base of the frame classifier, using the actual zero pole. -/
-def frameBaseEvalTop : SSet.toTop.obj ((B).singNerve) ⟶
-    SSet.toTop.obj (((R).X.sec 1 J).obj (zeroRS 1)) :=
-  SSet.toTop.map (framePole A X J (zeroRS 1)) ≫ frameEvalTop A X J (zeroRS 1)
-
-theorem frameEvalTop_proj (S : RS 1) :
-    (rz (rretr (R).X J S)).comp (frameEvalTop A X J S).hom =
-      (frameBaseEvalTop A X J).hom.comp (rz (frameBaseProj A X J S)) := by
-  have key : frameEvalTop A X J S ≫ SSet.toTop.map (rretr (R).X J S) =
-      SSet.toTop.map (frameBaseProj A X J S) ≫ frameBaseEvalTop A X J := by
-    rw [frameEvalTop_natural A X J (retr (zeroRS_le 1 S)), frameBaseEvalTop, ← Category.assoc,
-      ← SSet.toTop.map_comp, frameBaseProj_framePole_zero]
-  exact congrArg TopCat.Hom.hom key
-
 end StableAdams.PLocalStableAdamsConjecture

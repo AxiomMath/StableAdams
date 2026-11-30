@@ -36,6 +36,12 @@ abbrev bglNatRigid : RigSObj.{0} :=
 private abbrev bglSphereRigid : RigSObj.{0} :=
   mayRigSObj StableAdams.ConnectiveComplexKTheory.Graded.glTPC_constantSymmetry StableAdams.ConnectiveComplexKTheory.Graded.pointedLabels_GL
 
+/-- **Example 3.14** (Kitchloo). The `Γ`-space with rigid sections `BGL^top(ℂ, S)`: May's construction on
+the graded topological permutative category `GL^top(ℂ, S)`, whose objects are the spheres
+`S^{2n} = (ℂⁿ)⁺` and whose morphisms come from the action of `GL_n(ℂ)` in its usual topology, with
+block sum and smash product. Lifted to universe one. -/
+abbrev compactifiedGLRigidSections : RigSObj.{1} := rigULF.obj bglSphereRigid
+
 private theorem rigSProj_zero_isIso (n : ℕ) (I : Vec n) :
     IsIso ((show RigSHom rigSGL rigSNat from rigSProj).φ n I (zeroRS n)) := by
   let f := (show RigSHom rigSGL rigSNat from rigSProj)
@@ -91,5 +97,18 @@ theorem localizedZTWeakBGLNatZero_levelWeak (p : ℕ) [Fact p.Prime] :
   intro n I
   rw [plObjMapExact_section]
   exact weq_pU_map p _ (weq_SR_map _ (ztWeakBGLNatLeg_zeroWeak n I))
+
+/-- **Theorem 5.10, first property** (Kitchloo). The topological model, the `p`-localized analytic
+`(𝒟, GL)` row, is weakly equivalent, as a `Γ`-space with rigid sections, to the `p`-localization of
+the `Γ`-space with rigid sections `BGL^top(ℂ, S)` of Example 3.14. -/
+theorem localizedTopRow_weaklyEquivalent_compactifiedGL (p : ℕ) [Fact p.Prime]
+    (e : Vtx (singularAnalyticRealization (𝟭 SSet.{0}))) :
+    RigSObj.WeaklyEquivalent (componentwisePLocalization p (topRow e))
+      (componentwisePLocalization p compactifiedGLRigidSections) :=
+  .trans _ _ _
+    (.symm _ _ (.rel _ _ ⟨plObjMapExact p (ztWeakRowLeg e),
+      plObjMapExact_isEquiv p (ztWeakRowLeg e) (ztWeakRowLeg_isEquiv e)⟩))
+    (.rel _ _ ⟨plObjMapExact p ztWeakSphereLeg,
+      plObjMapExact_isEquiv p ztWeakSphereLeg ztWeakSphereLeg_isEquiv⟩)
 
 end StableAdams.ArithmeticFractureSquare.Coherent

@@ -9,12 +9,12 @@ import Mathlib.Geometry.Convex.ConvexSpace.Defs
 /-!
 # Topological permutative categories and their Γ-objects
 
-A topological permutative category is a continuous permutative category whose unit object is
-a nondegenerate basepoint and whose identity-arrow inclusion is a cofibration (homotopy
-extension property tested in compactly generated spaces). Functors are continuous on objects
-and arrows and strictly preserve all structure. A Γ-object of continuous permutative
-categories is a functor from the skeleton of finite pointed sets whose value at `0` is
-trivial.
+This file works with continuous permutative categories (`ContPermCat`), which omit the two
+well-pointedness axioms of a topological permutative category: that the unit object is a
+nondegenerate basepoint and that the identity-arrow inclusion is a cofibration. Functors are
+continuous on objects and arrows and strictly preserve all structure. A Γ-object of continuous
+permutative categories is a functor from the skeleton of finite pointed sets whose value at `0`
+is trivial.
 -/
 
 open CategoryTheory

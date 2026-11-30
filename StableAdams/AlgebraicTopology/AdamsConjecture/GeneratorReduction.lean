@@ -56,8 +56,9 @@ theorem plac_target_iff_namedOrbit_coordinate :
   refine ⟨fun target => target.2.2.2.2, fun coordinate => ?_⟩
   obtain ⟨e, he, _⟩ := classicalRow_classifier p q hpq sec
   refine ⟨⟨e, he⟩,
-    ⟨fun grade ↦ classicalRowJ_zero_segalFrameBase p q hpq (stableJ p q hpq) rfl grade,
-      classicalUnaryJ p q hpq⟩,
+    ⟨exists_compactifiedGL_zigzag p q hpq, fun _ he ↦ stableJ_eq_compactifiedGLJ p q hpq he,
+      fun grade ↦ rankBaseToKuZeroSpace_stableJ p q hpq (stableJ p q hpq) rfl grade,
+      unaryJClassifiesBorelBundle p q hpq⟩,
     fun f hf => ?_,
     ⟨kuOrbitRankEquivClosed p q hpq, kuOrbitRankEquivClosed_generator p q hpq⟩, coordinate⟩
   have restriction := homotopyOrbitJ_admittedRestriction p q hpq hf
