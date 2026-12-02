@@ -257,5 +257,6 @@ theorem sRank_unit_triangle : unitΓ ≫ sRank = rankHom ≫ natToInt := by
   by_cases ht : t = 0
   · simp [zGrade, vecMap, objGrade, extGrade, ht]
   · simp [zGrade, vecMap, objGrade, extGrade, ht]
+    rfl
 
 end StableAdams.ConnectiveComplexKTheory.KGeom.Virtual.SInv

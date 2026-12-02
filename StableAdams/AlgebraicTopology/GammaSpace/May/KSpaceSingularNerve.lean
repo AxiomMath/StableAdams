@@ -23,7 +23,11 @@ continuous fixed-smash action data; no weak Hausdorff, unit or identity cofibrat
 * `ptSing C c₀`, `ptSingMap`: pointed singular nerves of internal categories in k-spaces;
 * `piProj`, `piLevel`, **`isIso_piSingMap`**: `B_sing(C^ι) ≅ (B_sing C)^ι` for the k-product internal category;
 * `epsOne`, `sigOne`, **`oneSingIso`**: `𝒜(𝟏) ≅ 𝒜` strictly, so `B_sing 𝒜(𝟏) ≅ B_sing 𝒜`;
+* `PtKArrowCat`, **`ptSingFunctor : PtKArrowCat ⥤ PtSSet`**: the pointed singular nerve as a functor on internal
+  categories in k-spaces with a chosen object;
+* **`mayGammaK P : FinPt ⥤ PtKArrowCat`**: the Γ-category `𝐧 ↦ 𝒜(𝐧)`, pointed at the unit object;
 * **`maySingGamma P : GammaSpace`**: `𝐧 ↦ B_sing 𝒜(𝐧)` pointed at the unit object, maps `B_sing(d^𝒜)`, reduced;
+  its functor is `maySingFunctor P = mayGammaK P ⋙ ptSingFunctor` (by definition, `maySingFunctor_eq`);
 * **`segalMap_eq`**: the Segal map is `B_sing(P) ≫ piSingMap ≫ segalPsi`, with `P` the singleton restriction;
 * **`maySingGamma_isSpecial`**: the Γ-space is special: `B_sing P` is weak by the continuous section `J` and the
   forward comparison transformation `γ : 1 ⇒ JP` (no continuous inverse family).
@@ -365,6 +369,58 @@ theorem subsingleton_singNerve (C : KArrowCat.{u}) [Subsingleton C.Ob] [Subsingl
 
 end Pointed
 
+/-! ### Internal categories in k-spaces with a chosen object -/
+
+/-- An internal category in k-spaces with a chosen object. -/
+structure PtKArrowCat where
+  /-- the internal category -/
+  cat : KArrowCat.{u}
+  /-- the chosen object -/
+  pt : cat.Ob
+
+namespace PtKArrowCat
+
+/-- Continuous internal functors preserving the chosen objects. -/
+@[ext]
+structure Hom (A B : PtKArrowCat.{u}) where
+  /-- the underlying continuous internal functor -/
+  functor : KArrowFunctor A.cat B.cat
+  map_pt : functor.obMap A.pt = B.pt
+
+instance : Category PtKArrowCat.{u} where
+  Hom := Hom
+  id A := ⟨KArrowFunctor.id A.cat, rfl⟩
+  comp F G := ⟨F.functor.comp G.functor, by
+    change G.functor.obMap (F.functor.obMap _) = _
+    rw [F.map_pt, G.map_pt]⟩
+  id_comp _ := rfl
+  comp_id _ := rfl
+  assoc _ _ _ := rfl
+
+@[simp] theorem id_functor (A : PtKArrowCat.{u}) : (𝟙 A : Hom A A).functor = KArrowFunctor.id A.cat := rfl
+
+@[simp] theorem comp_functor {A B C : PtKArrowCat.{u}} (F : A ⟶ B) (G : B ⟶ C) :
+    (F ≫ G : Hom A C).functor = F.functor.comp G.functor := rfl
+
+end PtKArrowCat
+
+/-- **The pointed singular nerve as a functor** on internal categories in k-spaces with a chosen object:
+`(C, c₀) ↦ (B_sing C, c₀)` and `Φ ↦ B_sing Φ`. -/
+def ptSingFunctor : PtKArrowCat.{u} ⥤ PtSSet.{u} where
+  obj A := ptSing A.cat A.pt
+  map F := ptSingMap F.functor F.map_pt
+  map_id _ := ptSingMap_id
+  map_comp F G := ptSingMap_comp F.functor G.functor F.map_pt G.map_pt
+
+@[simp] theorem ptSingFunctor_obj (A : PtKArrowCat.{u}) : ptSingFunctor.obj A = ptSing A.cat A.pt := rfl
+
+@[simp] theorem ptSingFunctor_map {A B : PtKArrowCat.{u}} (F : A ⟶ B) :
+    ptSingFunctor.map F = ptSingMap F.functor F.map_pt := rfl
+
+theorem ptSingFunctor_map_comp {A B C : PtKArrowCat.{u}} (F : A ⟶ B) (G : B ⟶ C) :
+    ptSingFunctor.map (F ≫ G) = ptSingFunctor.map F ≫ ptSingFunctor.map G :=
+  ptSingFunctor.map_comp F G
+
 /-! ### The Γ-space -/
 
 variable (P : KPermCat.{u})
@@ -389,21 +445,46 @@ theorem reindex_unit {m n : StableAdams.GammaSpaceHomotopyTheory.FinPt} (f : m �
     (mayMapAt P f).obMap (unitAt P m) = unitAt P n :=
   MayObj.reindexObj_unit _ _
 
-/-- **The singular-nerve Γ-object** `𝐧 ↦ B_sing 𝒜(𝐧)`, pointed at the unit object. -/
-def maySingFunctor : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ PtSSet.{u} where
-  obj n := ptSing (mayAt P n) (unitAt P n)
-  map f := ptSingMap (mayMapAt P f) (reindex_unit P f)
-  map_id n := (ptSingMap_congr (mayMapAt_id P n) _ rfl).trans ptSingMap_id
-  map_comp f g := (ptSingMap_congr (mayMapAt_comp P f g) _
-    (by rw [← mayMapAt_comp P f g]; exact reindex_unit P (f ≫ g))).trans
-    (ptSingMap_comp _ _ (reindex_unit P f) (reindex_unit P g))
+/-- **The Γ-category of the k-native May construction**: `𝐧 ↦ 𝒜(𝐧)` pointed at its unit object, with the
+reindexing functors `d^𝒜`. -/
+def mayGammaK : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ PtKArrowCat.{u} where
+  obj n := ⟨mayAt P n, unitAt P n⟩
+  map f := ⟨mayMapAt P f, reindex_unit P f⟩
+  map_id n := PtKArrowCat.Hom.ext (mayMapAt_id P n)
+  map_comp f g := PtKArrowCat.Hom.ext (mayMapAt_comp P f g)
+
+@[simp] theorem mayGammaK_obj (n : StableAdams.GammaSpaceHomotopyTheory.FinPt) :
+    (mayGammaK P).obj n = ⟨mayAt P n, unitAt P n⟩ := rfl
+
+@[simp] theorem mayGammaK_map_functor {m n : StableAdams.GammaSpaceHomotopyTheory.FinPt} (f : m ⟶ n) :
+    ((mayGammaK P).map f).functor = mayMapAt P f := rfl
+
+theorem mayGammaK_map_comp {m n k : StableAdams.GammaSpaceHomotopyTheory.FinPt} (f : m ⟶ n) (g : n ⟶ k) :
+    (mayGammaK P).map (f ≫ g) = (mayGammaK P).map f ≫ (mayGammaK P).map g :=
+  (mayGammaK P).map_comp f g
+
+/-- **The singular-nerve Γ-object** `𝐧 ↦ B_sing 𝒜(𝐧)`, pointed at the unit object: the Γ-category
+`mayGammaK P` followed by the pointed singular nerve `ptSingFunctor`. -/
+def maySingFunctor : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ PtSSet.{u} :=
+  mayGammaK P ⋙ ptSingFunctor
+
+/-- The singular-nerve Γ-object is the composite of the two steps. -/
+theorem maySingFunctor_eq : maySingFunctor P = mayGammaK P ⋙ ptSingFunctor := rfl
+
+theorem maySingFunctor_obj (n : StableAdams.GammaSpaceHomotopyTheory.FinPt) :
+    (maySingFunctor P).obj n = ptSing (mayAt P n) (unitAt P n) := rfl
+
+theorem maySingFunctor_map {m n : StableAdams.GammaSpaceHomotopyTheory.FinPt} (f : m ⟶ n) :
+    (maySingFunctor P).map f = ptSingMap (mayMapAt P f) (reindex_unit P f) := rfl
+
+theorem maySingFunctor_map_comp {m n k : StableAdams.GammaSpaceHomotopyTheory.FinPt} (f : m ⟶ n) (g : n ⟶ k) :
+    (maySingFunctor P).map (f ≫ g) = (maySingFunctor P).map f ≫ (maySingFunctor P).map g :=
+  (maySingFunctor P).map_comp f g
 
 /-- `B_sing 𝒜(𝟎)` is the point. -/
 theorem maySingGamma_reduced : IsReduced (maySingFunctor P) := fun K => by
   have h := mayK_zero_subsingleton (P := P)
-  have : Subsingleton (mayAt P (StableAdams.GammaSpaceHomotopyTheory.FinPt.of 0)).Ob := h.1
-  have : Subsingleton (mayAt P (StableAdams.GammaSpaceHomotopyTheory.FinPt.of 0)).Mor := h.2
-  exact subsingleton_singNerve _ K
+  exact @subsingleton_singNerve (mayAt P (StableAdams.GammaSpaceHomotopyTheory.FinPt.of 0)) h.1 h.2 K
 
 /-- **The singular-nerve Γ-space of the forward May construction.** -/
 def maySingGamma : GammaSpace.{u} := ⟨maySingFunctor P, maySingGamma_reduced P⟩

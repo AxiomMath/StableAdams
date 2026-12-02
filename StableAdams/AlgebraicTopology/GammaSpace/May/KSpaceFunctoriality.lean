@@ -17,7 +17,9 @@ subset objects `φ(a_S)`, comparisons `φ(i_{S,T})`, components `φ(α_S)`; ever
 * `continuous_obMap`, `continuous_morMap`: `φ` is continuous on `Ob ≅ ∐ Vᵢ` and `Mor ≅ ∐ Vᵢ ×_k Mᵢ`;
 * **`mayMapK φ A a₀ : KArrowFunctor (mayK P A a₀) (mayK Q A a₀)`**, with `mayMapK_reindex` (strict naturality in every
   pointed map), `mayMapK_unit`, `rank_pushObj` (grades are preserved);
-* **`maySingGammaMapK φ : maySingGamma P ⟶ maySingGamma Q`** and **`gradedMapK φ : GradedHom (mayGradedK P)
+* **`mayGammaMapK φ : mayGammaK P ⟶ mayGammaK Q`**, the map of Γ-categories, with `mayGammaMapK_id`,
+  `mayGammaMapK_comp`;
+* **`maySingGammaMapK φ : maySingGamma P ⟶ maySingGamma Q`**, its whiskering by the pointed singular nerve, and **`gradedMapK φ : GradedHom (mayGradedK P)
   (mayGradedK Q)`**, a map over `𝒩`; `maySingGammaMapK_id`, `maySingGammaMapK_comp`.
 -/
 
@@ -129,35 +131,41 @@ theorem mayMapK_comp (ψ : FixedSmashHom Q R) :
 
 /-! ### The induced map of Γ-spaces over `𝒩` -/
 
-/-- **May functoriality**: `B_sing 𝒜_P(𝐧) → B_sing 𝒜_Q(𝐧)`, natural in `𝐧`. -/
+/-- **May functoriality of the Γ-category**: the May internal functors `φ^𝒜` at every `𝐧`, natural in `𝐧`. -/
+def mayGammaMapK : mayGammaK P.toKPermCat ⟶ mayGammaK Q.toKPermCat where
+  app n := ⟨mayMapK φ (Fin (n.n + 1)) 0, mayMapK_unit φ⟩
+  naturality _ _ f := PtKArrowCat.Hom.ext (mayMapK_reindex φ f.toFun 0)
+
+@[simp] theorem mayGammaMapK_app_functor (n : StableAdams.GammaSpaceHomotopyTheory.FinPt) :
+    ((mayGammaMapK φ).app n).functor = mayMapK φ (Fin (n.n + 1)) 0 := rfl
+
+theorem mayGammaMapK_id : mayGammaMapK (FixedSmashHom.id P) = 𝟙 (mayGammaK P.toKPermCat) :=
+  NatTrans.ext (funext fun n => PtKArrowCat.Hom.ext (mayMapK_id (A := Fin (n.n + 1)) (a₀ := 0)))
+
+theorem mayGammaMapK_comp (ψ : FixedSmashHom Q R) :
+    mayGammaMapK (φ.comp ψ) = mayGammaMapK φ ≫ mayGammaMapK ψ :=
+  NatTrans.ext (funext fun n => PtKArrowCat.Hom.ext (mayMapK_comp φ ψ (A := Fin (n.n + 1)) (a₀ := 0)))
+
+/-- **May functoriality**: `B_sing 𝒜_P(𝐧) → B_sing 𝒜_Q(𝐧)`, natural in `𝐧`; the Γ-category map `mayGammaMapK φ`
+whiskered by the pointed singular nerve. -/
 def maySingGammaMapK : maySingGamma P.toKPermCat ⟶ maySingGamma Q.toKPermCat where
-  hom :=
-    { app n := ptSingMap (mayMapK φ (Fin (n.n + 1)) 0) (mayMapK_unit φ)
-      naturality m n f := NatTrans.ext (funext fun K => Pointed.Hom.ext (funext fun σ => by
-        change (mayMapK φ (Fin (n.n + 1)) 0).singNerveMap.app K
-            ((mayMapAt P.toKPermCat f).singNerveMap.app K σ) =
-          (mayMapAt Q.toKPermCat f).singNerveMap.app K ((mayMapK φ (Fin (m.n + 1)) 0).singNerveMap.app K σ)
-        exact (singNerveMap_comp_apply _ _ K σ).symm.trans
-          ((congrArg (fun Φ => (KArrowFunctor.singNerveMap Φ).app K σ) (mayMapK_reindex φ f.toFun 0)).trans
-            (singNerveMap_comp_apply _ _ K σ)))) }
+  hom := Functor.whiskerRight (mayGammaMapK φ) ptSingFunctor
+
+theorem maySingGammaMapK_hom :
+    (maySingGammaMapK φ).hom = Functor.whiskerRight (mayGammaMapK φ) ptSingFunctor := rfl
 
 theorem maySingGammaMapK_app (n : StableAdams.GammaSpaceHomotopyTheory.FinPt) (K : SimplexCategoryᵒᵖ) (σ : (mayAt P.toKPermCat n).singNerve.obj K) :
     (((maySingGammaMapK φ).hom.app n).app K).toFun σ = (mayMapK φ (Fin (n.n + 1)) 0).singNerveMap.app K σ := rfl
 
 theorem maySingGammaMapK_id : maySingGammaMapK (FixedSmashHom.id P) = 𝟙 (maySingGamma P.toKPermCat) := by
   apply ObjectProperty.hom_ext
-  refine NatTrans.ext (funext fun n => NatTrans.ext (funext fun K => Pointed.Hom.ext (funext fun σ => ?_)))
-  change (mayMapK (FixedSmashHom.id P) (Fin (n.n + 1)) 0).singNerveMap.app K σ = σ
-  rw [mayMapK_id, KArrowFunctor.singNerveMap_id]
+  rw [maySingGammaMapK_hom, mayGammaMapK_id, Functor.whiskerRight_id']
   rfl
 
 theorem maySingGammaMapK_comp (ψ : FixedSmashHom Q R) :
     maySingGammaMapK (φ.comp ψ) = maySingGammaMapK φ ≫ maySingGammaMapK ψ := by
   apply ObjectProperty.hom_ext
-  refine NatTrans.ext (funext fun n => NatTrans.ext (funext fun K => Pointed.Hom.ext (funext fun σ => ?_)))
-  change (mayMapK (φ.comp ψ) (Fin (n.n + 1)) 0).singNerveMap.app K σ =
-    (mayMapK ψ (Fin (n.n + 1)) 0).singNerveMap.app K ((mayMapK φ (Fin (n.n + 1)) 0).singNerveMap.app K σ)
-  rw [mayMapK_comp, KArrowFunctor.singNerveMap_comp]
+  rw [maySingGammaMapK_hom, mayGammaMapK_comp, Functor.whiskerRight_comp]
   rfl
 
 theorem rank_pushObj {n : ℕ} (a : KMayTop P.toKPermCat (Fin (n + 1)) 0) :
