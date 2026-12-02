@@ -9,15 +9,16 @@ import Mathlib.Tactic.Linter.Style
 @[expose] public section
 
 /-!
-# Coordinates of reindexed May data: the ordered-fiber and conjugation formulas
+# Coordinates of reindexed May data: the singleton formulas
 
-  `C_S = b_S⁻¹ σ_d(S) c_A`,  `b_S⁻¹ = ⊗_{s ∈ S} c_{A_s}⁻¹`,
+For a pointed map `d` and a May object `a`, the singleton objects of the reindexed object
+`a.reindex d` are the fibre objects `a_{A_s}`, `A_s = d^*{s}` (`reindex_coord_x`), and the singleton
+label at `s` of a reindexed arrow `(o, g) ⟶ (o', g')` is the conjugate
+`c_{A_s}⁻¹ (⊗_{t ∈ A_s} g_t) c'_{A_s}` by the coordinates `c` of the source and `c'` of the target
+(`reindex_label`).
 
-where `σ_d(S)` is the comparison coordinate of the reindexed standard object `d_*(std x)`: an arrow
-`⊗_{s ∈ S} w_{A_s} ⟶ w_A` depending only on the singleton objects `x` (the block permutation from
-the concatenated ordered fibers to the total order). The singleton label of a reindexed arrow
-`(o, g) ⟶ (o', g')` at `s` is the conjugate `c_{A_s}⁻¹ (⊗_{t ∈ A_s} g_t) c'_{A_s}`, with `c'` the
-coordinates of the target, i.e. of the current source acted on.
+The full coordinate formula `C_S = b_S⁻¹ σ_d(S) c_A` of Lemma 3.8, with `σ_d(S)` the permutation
+`GammaSpaceHomotopyTheory.FinPt.fibreSort`, is not proved for this model.
 -/
 
 universe u
@@ -29,8 +30,6 @@ namespace StableAdams.AlgebraicPermutativeCategories
 open StrictPermCat
 
 variable {𝒜 : StrictPermCat.{u}} {m n : ℕ}
-
-lemma reindex_sing (d : PtMap m n) (a : MayOb 𝒜 m) (s : Fin n) : (a.reindex d).sing s = a.a (d.pre {s}) := rfl
 
 /-- The singleton objects of a reindexed May object are the fiber objects `a_{A_s}`. -/
 theorem reindex_coord_x (d : PtMap m n) (a : MayOb 𝒜 m) (s : Fin n) :

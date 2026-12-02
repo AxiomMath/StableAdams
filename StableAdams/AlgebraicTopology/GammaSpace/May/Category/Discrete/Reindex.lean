@@ -2,6 +2,7 @@ module
 
 public import StableAdams.AlgebraicTopology.GammaSpace.May.Category.Discrete.Basic
 public import Mathlib.Data.Fintype.Basic
+public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Shuffle
 import Mathlib.CategoryTheory.Category.Init
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Linter.Style
@@ -66,14 +67,34 @@ lemma pre_disjoint {S T : Finset (Fin n)} (h : Disjoint S T) : Disjoint (d.pre S
 
 @[simp] lemma pre_id (S : Finset (Fin n)) : (PtMap.id n).pre S = S := by ext t; simp
 
-lemma pre_comp (e : PtMap n p) (S : Finset (Fin p)) : (d.comp e).pre S = d.pre (e.pre S) := by
+/-- The pointed map `{0, …, m} → {0, …, n}` itself, basepoint `0`. -/
+def toFin (d : PtMap m n) : Fin (m + 1) → Fin (n + 1) :=
+  Fin.cases 0 fun t => (d t).elim 0 Fin.succ
+
+@[simp] lemma toFin_zero : d.toFin 0 = 0 := rfl
+
+lemma toFin_comp (e : PtMap n p) : (d.comp e).toFin = e.toFin ∘ d.toFin := by
+  funext t
+  induction t using Fin.cases with
+  | zero => rfl
+  | succ t => cases h : d t <;> simp [toFin, h, comp]
+
+/-- **`d^*` is the module's inverse image** `FinPt.pre`, shifted by `Fin.succ`. -/
+lemma map_pre (S : Finset (Fin n)) :
+    (d.pre S).map (Fin.succEmb m) =
+      GammaSpaceHomotopyTheory.FinPt.pre d.toFin (S.map (Fin.succEmb n)) := by
   ext t
-  simp only [mem_pre, Option.bind_eq_some_iff]
-  constructor
-  · rintro ⟨x, hx, y, hy, he⟩
-    exact ⟨y, ⟨x, hx, he⟩, hy⟩
-  · rintro ⟨y, ⟨x, hx, he⟩, hy⟩
-    exact ⟨x, hx, y, hy, he⟩
+  induction t using Fin.cases with
+  | zero => simp
+  | succ t =>
+    simp only [Finset.mem_map, mem_pre, Fin.coe_succEmb, Fin.succ_inj, exists_eq_right,
+      GammaSpaceHomotopyTheory.FinPt.mem_pre, ne_eq, Fin.succ_ne_zero, not_false_eq_true,
+      true_and, Finset.mem_erase]
+    cases h : d t <;> simp [toFin, h]
+
+lemma pre_comp (e : PtMap n p) (S : Finset (Fin p)) : (d.comp e).pre S = d.pre (e.pre S) :=
+  Finset.map_injective (Fin.succEmb m) <| by
+    rw [map_pre, map_pre, map_pre, toFin_comp, GammaSpaceHomotopyTheory.FinPt.pre_comp _ rfl]
 
 end PtMap
 
