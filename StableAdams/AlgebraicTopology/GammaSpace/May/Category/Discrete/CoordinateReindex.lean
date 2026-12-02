@@ -17,8 +17,7 @@ label at `s` of a reindexed arrow `(o, g) ⟶ (o', g')` is the conjugate
 `c_{A_s}⁻¹ (⊗_{t ∈ A_s} g_t) c'_{A_s}` by the coordinates `c` of the source and `c'` of the target
 (`reindex_label`).
 
-The full coordinate formula `C_S = b_S⁻¹ σ_d(S) c_A` of Lemma 3.8, with `σ_d(S)` the permutation
-`GammaSpaceHomotopyTheory.FinPt.fibreSort`, is not proved for this model.
+The full coordinate formula `C_S = b_S⁻¹ σ_d(S) c_A` of Lemma 3.8 is not proved for this model.
 -/
 
 universe u

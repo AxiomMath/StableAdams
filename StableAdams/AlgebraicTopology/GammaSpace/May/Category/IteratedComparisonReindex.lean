@@ -1,7 +1,6 @@
 module
 
 public import StableAdams.AlgebraicTopology.GammaSpace.May.Category.IteratedComparison
-public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Shuffle
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
@@ -177,59 +176,5 @@ theorem gammaApp_pullback_val (S : RigidSubset B b₀) :
   refine ArrowCat.comp_congr P.toArrowCat ?_ rfl _
   refine (itVal_reindex a _ (ordList_nodup S) (by rw [tgt_itVal, src_mapVal]; rfl)).symm.trans ?_
   exact ArrowCat.comp_congr P.toArrowCat (gammaApp_val _ S).symm rfl _
-
-/-! ### The sorting shuffle is `σ_d(S)` -/
-
-section FibreSort
-
-open GammaSpaceHomotopyTheory
-
-omit [DecidableEq A] [LinearOrder A] [DecidableEq B] [LinearOrder B] [Fintype A] in
-lemma ordList_pairwise_lt {X : Type*} [DecidableEq X] [LinearOrder X] {x₀ : X}
-    (S : RigidSubset X x₀) : (ordList S).Pairwise (· < ·) :=
-  ((Finset.pairwise_sort _ _).and (ordList_nodup S)).imp fun h => lt_of_le_of_ne h.1 h.2
-
-omit [DecidableEq A] [LinearOrder A] [DecidableEq B] [LinearOrder B] [Fintype A] in
-/-- **The concatenated blocks are listed by `σ_d(S)`**: for a pointed map `d : m → n`, the list
-`d⁻¹(s₁), …, d⁻¹(s_r)` (each fibre increasing) that `sortWord` sorts is the nonbase part of `d^*S`
-listed by the permutation `FinPt.fibreSort d S` of Lemma 3.8. -/
-theorem flat_ordList_eq_fibreSort {m n : ℕ} (d : Fin (m + 1) → Fin (n + 1))
-    (S : RigidSubset (Fin (n + 1)) 0) :
-    (flat (a₀ := (0 : Fin (m + 1))) d 0 (ordList S)).map Subtype.val =
-      List.ofFn fun i => (FinPt.pre d S.carrier).orderEmbOfFin rfl
-        ((FinPt.fibreSort d S.carrier).symm i) := by
-  refine List.Perm.eq_of_pairwise
-    (le := fun u v => toLex ((d u : ℕ), u) < toLex ((d v : ℕ), v))
-    (fun a b _ _ h1 h2 => absurd h2 (lt_asymm h1)) ?_ ?_ ?_
-  · rw [List.pairwise_map, flat, List.pairwise_flatten, List.pairwise_map]
-    refine ⟨fun l hl => ?_, (ordList_pairwise_lt S).imp_of_mem fun {s₁ s₂} _ _ h x hx y hy => ?_⟩
-    · obtain ⟨s, -, rfl⟩ := List.mem_map.1 hl
-      refine (ordList_pairwise_lt _).imp_of_mem fun {x y} hx hy h => ?_
-      rw [mem_ordList_blk] at hx hy
-      exact Prod.Lex.toLex_lt_toLex.2 (Or.inr ⟨by rw [hx, hy], h⟩)
-    · rw [mem_ordList_blk] at hx hy
-      refine Prod.Lex.toLex_lt_toLex.2 (Or.inl ?_)
-      rw [hx, hy]
-      exact h
-  · refine List.pairwise_ofFn.2 fun i j hij => ?_
-    exact (FinPt.fibreSort_lt_fibreSort_iff d S.carrier ((FinPt.fibreSort d S.carrier).symm i)
-      ((FinPt.fibreSort d S.carrier).symm j)).1 (by simpa using hij)
-  · refine (List.perm_ext_iff_of_nodup ?_ ?_).2 fun x => ?_
-    · exact (flat_nodup (ordList_nodup S)).map Subtype.val_injective
-    · exact List.nodup_ofFn.2
-        (((FinPt.pre d S.carrier).orderEmbOfFin rfl).injective.comp (Equiv.injective _))
-    · simp only [List.mem_map, List.mem_ofFn, mem_flat, mem_ordList]
-      constructor
-      · rintro ⟨t, ⟨s, hs, hts⟩, rfl⟩
-        have ht : (t : Fin (m + 1)) ∈ FinPt.pre d S.carrier :=
-          FinPt.mem_pre.2 ⟨t.2, Finset.mem_erase.2 ⟨hts ▸ s.2, hts ▸ hs⟩⟩
-        refine ⟨FinPt.fibreSort d S.carrier (FinPt.rkFin _ ht), ?_⟩
-        rw [Equiv.symm_apply_apply, FinPt.orderEmbOfFin_rkFin]
-      · rintro ⟨i, rfl⟩
-        have hu := FinPt.mem_pre.1 (Finset.orderEmbOfFin_mem (FinPt.pre d S.carrier) rfl
-          ((FinPt.fibreSort d S.carrier).symm i))
-        exact ⟨⟨_, hu.1⟩, ⟨⟨_, (Finset.mem_erase.1 hu.2).1⟩, (Finset.mem_erase.1 hu.2).2, rfl⟩, rfl⟩
-
-end FibreSort
 
 end StableAdams.SectionedFibrationClassification

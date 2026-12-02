@@ -18,7 +18,7 @@ import StableAdams.Tactic.Extensions
 * `offN`, **`concatIdx_val`**: the position of a concatenation coordinate is its block offset plus its index;
 * `concatIdx_eq_of_val`: coordinates are determined by their positions (`concatIdx_surjective`);
 * **`swPerm_val`**: the explicit positions of the coordinate permutation `swPerm` (`blockSwap_val`,
-  `blockPerm_val`).
+  `Equiv.Perm.val_blockSum₂`).
 -/
 
 open StableAdams.AlgebraicPermutativeCategories
@@ -75,7 +75,7 @@ theorem swPerm3_val (a b g : ℕ) (k : Fin (a + 1 + (b + 1 + (g + 1)))) :
     ((swPerm3 a b g k : Fin (a + 1 + (b + 1 + (g + 1)))) : ℕ) =
       if (k : ℕ) < b + 1 then (k : ℕ) + (a + 1) else if (k : ℕ) < a + 1 + (b + 1) then (k : ℕ) - (b + 1) else k := by
   unfold swPerm3
-  rw [Equiv.permCongr_apply, finCongr_apply, Fin.val_cast, blockPerm_val]
+  rw [Equiv.permCongr_apply, finCongr_apply, Fin.val_cast, Equiv.Perm.val_blockSum₂]
   simp only [finCongr_symm, finCongr_apply, Fin.val_cast, Equiv.Perm.coe_one, id_eq]
   split_ifs with h1 h2 h3 <;> (try rw [blockSwap_val]) <;> (try split_ifs) <;> first | omega | simp_all
 

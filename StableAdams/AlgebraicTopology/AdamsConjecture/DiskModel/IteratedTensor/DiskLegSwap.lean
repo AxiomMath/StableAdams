@@ -93,12 +93,12 @@ def swX {e : Fin (n + 2) → ℕ} (X : ∀ b, dglBlock.Xr (e b + 1)) : ∀ b, dg
 def swPerm : (n : ℕ) → (e : Fin (n + 2) → ℕ) → Equiv.Perm (Fin (gradeN (n + 1) e + 1))
   | 0, e => blockSwap (e 0 + 1) (e 1 + 1)
   | m + 1, e => Equiv.permCongr (finCongr (Nat.add_assoc (e 0 + 1) (e 1 + 1) (gradeN m (fun i => e i.succ.succ) + 1)))
-      (blockPerm (blockSwap (e 0 + 1) (e 1 + 1)) (1 : Equiv.Perm (Fin (gradeN m (fun i => e i.succ.succ) + 1))))
+      (Equiv.Perm.blockSum₂ (blockSwap (e 0 + 1) (e 1 + 1)) (1 : Equiv.Perm (Fin (gradeN m (fun i => e i.succ.succ) + 1))))
 
 /-- The block-swap coordinate permutation of `(a+1) + (b+1)` coordinates followed by `g+1` fixed ones. -/
 def swPerm3 (a b g : ℕ) : Equiv.Perm (Fin (a + 1 + (b + 1 + (g + 1)))) :=
   Equiv.permCongr (finCongr (Nat.add_assoc (a + 1) (b + 1) (g + 1)))
-    (blockPerm (blockSwap (a + 1) (b + 1)) (1 : Equiv.Perm (Fin (g + 1))))
+    (Equiv.Perm.blockSum₂ (blockSwap (a + 1) (b + 1)) (1 : Equiv.Perm (Fin (g + 1))))
 
 /-- **The realized symmetry on the first two of three tensor factors.** -/
 theorem swap_core (a b g : ℕ) (x : dglBlock.Xr (a + 1)) (y : dglBlock.Xr (b + 1)) (R : dglBlock.Xr (g + 1)) :
@@ -126,7 +126,7 @@ theorem swap_core (a b g : ℕ) (x : dglBlock.Xr (a + 1)) (y : dglBlock.Xr (b + 
     exact (eqRec_heq _ _).symm
   have hb : (StableAdams.AlgebraicPermutativeCategories.blockGL (monoGL (blockSwap (a + 1) (b + 1)) (fun _ => (1 : ℂˣ)), (1 : GL (Fin (g + 1)) ℂ)) :
       GL (Fin (a + 1 + (b + 1) + (g + 1))) ℂ) =
-      monoGL (blockPerm (blockSwap (a + 1) (b + 1)) (1 : Equiv.Perm (Fin (g + 1)))) fun _ => 1 := by
+      monoGL (Equiv.Perm.blockSum₂ (blockSwap (a + 1) (b + 1)) (1 : Equiv.Perm (Fin (g + 1)))) fun _ => 1 := by
     apply Units.ext
     show StableAdams.AlgebraicPermutativeCategories.blockMat (monoMat (blockSwap (a + 1) (b + 1)) fun _ => (1 : ℂ))
       (1 : Matrix (Fin (g + 1)) (Fin (g + 1)) ℂ) = _
@@ -134,7 +134,7 @@ theorem swap_core (a b g : ℕ) (x : dglBlock.Xr (a + 1)) (y : dglBlock.Xr (b + 
     rfl
   have hL : glPtMulEquiv (a + 1 + (b + 1) + g + 1)
       (tGAn (dglBlock.sigR (a + 1) (b + 1) x y) (1 : PDGL.GP (g + 1))) =
-      monoGL (blockPerm (blockSwap (a + 1) (b + 1)) (1 : Equiv.Perm (Fin (g + 1)))) fun _ => 1 := by
+      monoGL (Equiv.Perm.blockSum₂ (blockSwap (a + 1) (b + 1)) (1 : Equiv.Perm (Fin (g + 1)))) fun _ => 1 := by
     erw [glPtMulEquiv_tGAn, glPt_sigR, map_one]
     exact hb
   have hR : glPtMulEquiv (a + 1 + (b + 1 + g) + 1)

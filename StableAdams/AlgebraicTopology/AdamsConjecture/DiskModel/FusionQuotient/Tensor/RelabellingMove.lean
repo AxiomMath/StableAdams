@@ -17,7 +17,7 @@ import StableAdams.Tactic.Extensions
 
 For a block permutation `ρ` of the first factor:
 
-* `ρB`: its extension to the juxtaposition (identity on the second factor's blocks, `blockPerm ρ 1` through `appCast`);
+* `ρB`: its extension to the juxtaposition (identity on the second factor's blocks, `Equiv.Perm.blockSum₂ ρ 1` through `appCast`);
 * `appE_ρB`, `appStr_ρB`, `parTens_ρB`: the relabelled juxtaposition is the juxtaposition of the relabelled factor;
 * `relL_symm_fst`, `relL_symm_snd_val`, `cIdx_symm_val`: positions of coordinates;
 * **`relFrame_ρB`**: the induced frame permutation of the juxtaposition is the block sum of the factor's induced frame
@@ -39,15 +39,15 @@ variable {n n' : ℕ}
 
 /-- The extension of a first-factor relabelling to the juxtaposition. -/
 def ρB (ρ : Equiv.Perm (Fin (n + 1))) : Equiv.Perm (Fin (n' + n + 1 + 1)) :=
-  Equiv.permCongr (appCast n n').symm (blockPerm ρ (1 : Equiv.Perm (Fin (n' + 1))))
+  Equiv.permCongr (appCast n n').symm (Equiv.Perm.blockSum₂ ρ (1 : Equiv.Perm (Fin (n' + 1))))
 
 theorem ρB_left (ρ : Equiv.Perm (Fin (n + 1))) (i : Fin (n + 1)) :
     ρB (n' := n') ρ ((appCast n n').symm (Fin.castAdd (n' + 1) i)) = (appCast n n').symm (Fin.castAdd (n' + 1) (ρ i)) := by
-  rw [ρB, Equiv.permCongr_apply, Equiv.symm_symm, Equiv.apply_symm_apply, blockPerm_castAdd]
+  rw [ρB, Equiv.permCongr_apply, Equiv.symm_symm, Equiv.apply_symm_apply, Equiv.Perm.blockSum₂_castAdd]
 
 theorem ρB_right (ρ : Equiv.Perm (Fin (n + 1))) (j : Fin (n' + 1)) :
     ρB (n' := n') ρ ((appCast n n').symm (Fin.natAdd (n + 1) j)) = (appCast n n').symm (Fin.natAdd (n + 1) j) := by
-  rw [ρB, Equiv.permCongr_apply, Equiv.symm_symm, Equiv.apply_symm_apply, blockPerm_natAdd]
+  rw [ρB, Equiv.permCongr_apply, Equiv.symm_symm, Equiv.apply_symm_apply, Equiv.Perm.blockSum₂_natAdd]
   rfl
 
 theorem appE_ρB (ρ : Equiv.Perm (Fin (n + 1))) (e : Fin (n + 1) → ℕ) (e' : Fin (n' + 1) → ℕ) :
@@ -127,10 +127,10 @@ theorem appHb (e : Fin (n + 1) → ℕ) (e' : Fin (n' + 1) → ℕ) (hM : gradeN
 theorem relFrame_ρB (ρ : Equiv.Perm (Fin (n + 1))) (e : Fin (n + 1) → ℕ) (e' : Fin (n' + 1) → ℕ)
     (hM : gradeN n e = M) (hM' : gradeN n' e' = M') :
     relFrame (ρB ρ) (appE n e e') (appHb e e' hM hM') =
-      blockPerm (relFrame ρ e hM) (1 : Equiv.Perm (Fin (M' + 1))) := by
+      Equiv.Perm.blockSum₂ (relFrame ρ e hM) (1 : Equiv.Perm (Fin (M' + 1))) := by
   ext k
   refine Fin.addCases (m := M + 1) (n := M' + 1) (fun i => ?_) (fun j => ?_) k
-  · rw [blockPerm_castAdd, Fin.val_castAdd]
+  · rw [Equiv.Perm.blockSum₂_castAdd, Fin.val_castAdd]
     show (((cIdx _ _).symm ((relL (ρB ρ) (appE n e e')).symm (cIdx _ _ ((finCongr _).symm (Fin.castAdd (M' + 1) i))))) :
       ℕ) = ((cIdx _ _).symm ((relL ρ e).symm (cIdx _ _ ((finCongr _).symm i))) : ℕ)
     have hk : (finCongr (congrArg (· + 1) (appHb e e' hM hM'))).symm
@@ -147,7 +147,7 @@ theorem relFrame_ρB (ρ : Equiv.Perm (Fin (n + 1))) (e : Fin (n + 1) → ℕ) (
       rw [Equiv.symm_apply_eq, ρB_left, Equiv.apply_symm_apply]
     rw [hsym, offN_ρB_left]
     rfl
-  · rw [blockPerm_natAdd, Equiv.Perm.coe_one, id_eq, Fin.val_natAdd]
+  · rw [Equiv.Perm.blockSum₂_natAdd, Equiv.Perm.coe_one, id_eq, Fin.val_natAdd]
     show (((cIdx _ _).symm ((relL (ρB ρ) (appE n e e')).symm (cIdx _ _ ((finCongr _).symm (Fin.natAdd (M + 1) j))))) :
       ℕ) = M + 1 + (j : ℕ)
     have hk : (finCongr (congrArg (· + 1) (appHb e e' hM hM'))).symm
@@ -169,21 +169,21 @@ theorem relFrame_ρB (ρ : Equiv.Perm (Fin (n + 1))) (e : Fin (n + 1) → ℕ) (
     omega
 
 theorem blockGL_permGL {a b : ℕ} (π : Equiv.Perm (Fin a)) :
-    StableAdams.AlgebraicPermutativeCategories.blockGL (i := a) (j := b) (permGL π, 1) = permGL (blockPerm π (1 : Equiv.Perm (Fin b))) := by
+    StableAdams.AlgebraicPermutativeCategories.blockGL (i := a) (j := b) (permGL π, 1) = permGL (Equiv.Perm.blockSum₂ π (1 : Equiv.Perm (Fin b))) := by
   apply Units.ext
   apply matrix_ext_vecMul
   intro v
   show vecMul v (StableAdams.AlgebraicPermutativeCategories.blockMat (π.toPEquiv.toMatrix : Matrix (Fin a) (Fin a) ℂ) (1 : Matrix (Fin b) (Fin b) ℂ)) =
-    vecMul v ((blockPerm π (1 : Equiv.Perm (Fin b))).toPEquiv.toMatrix : Matrix (Fin (a + b)) (Fin (a + b)) ℂ)
+    vecMul v ((Equiv.Perm.blockSum₂ π (1 : Equiv.Perm (Fin b))).toPEquiv.toMatrix : Matrix (Fin (a + b)) (Fin (a + b)) ℂ)
   rw [← Fin.append_castAdd_natAdd (f := v), vecMul_blockMat, PEquiv.vecMul_toMatrix_toPEquiv,
     PEquiv.vecMul_toMatrix_toPEquiv, Matrix.vecMul_one]
   funext k
   refine Fin.addCases (fun i => ?_) (fun j => ?_) k
-  · have : (blockPerm π (1 : Equiv.Perm (Fin b))).symm (Fin.castAdd b i) = Fin.castAdd b (π.symm i) := by
-      rw [Equiv.symm_apply_eq, blockPerm_castAdd, Equiv.apply_symm_apply]
+  · have : (Equiv.Perm.blockSum₂ π (1 : Equiv.Perm (Fin b))).symm (Fin.castAdd b i) = Fin.castAdd b (π.symm i) := by
+      rw [Equiv.symm_apply_eq, Equiv.Perm.blockSum₂_castAdd, Equiv.apply_symm_apply]
     rw [Fin.append_left, Function.comp_apply, Function.comp_apply, this, Fin.append_left]
-  · have : (blockPerm π (1 : Equiv.Perm (Fin b))).symm (Fin.natAdd a j) = Fin.natAdd a j := by
-      rw [Equiv.symm_apply_eq, blockPerm_natAdd]
+  · have : (Equiv.Perm.blockSum₂ π (1 : Equiv.Perm (Fin b))).symm (Fin.natAdd a j) = Fin.natAdd a j := by
+      rw [Equiv.symm_apply_eq, Equiv.Perm.blockSum₂_natAdd]
       rfl
     rw [Fin.append_right]
     simp only [Function.comp_apply, this, Fin.append_right]

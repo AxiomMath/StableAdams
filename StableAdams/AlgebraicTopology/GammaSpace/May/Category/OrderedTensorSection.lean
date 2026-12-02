@@ -3,7 +3,6 @@ module
 public import StableAdams.AlgebraicTopology.GammaSpace.May.Category.Basic
 public import StableAdams.CategoryTheory.Monoidal.Permutative.ShuffleArrow
 public import Mathlib.Data.Finset.Sort
-public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Shuffle
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
@@ -289,73 +288,5 @@ theorem maySection_comp_restriction :
       mapVal φ l = ((φ s : _ ⟶ _) : ArrowCat.Hom _ _ _).val := by
     rintro l rfl; exact P.tensorMor_unit _
   rw [this _ (ordList_single s), ArrowCat.eqToHom_comp_comp_eqToHom_val]
-
-/-! ### The comparison shuffle is `σ_c` of the two-block collapse -/
-
-section TwoBlock
-
-open GammaSpaceHomotopyTheory
-
-variable {n : ℕ}
-
-/-- The collapse `{0, …, n} → {0, 1, 2}` of two pointed subsets: `S ∖ 0 ↦ 1`, `T ∖ S ↦ 2`, the rest
-to the basepoint. -/
-def twoBlock (S T : RigidSubset (Fin (n + 1)) 0) (u : Fin (n + 1)) : Fin 3 :=
-  if u = 0 then 0 else if u ∈ S.carrier then 1 else if u ∈ T.carrier then 2 else 0
-
-lemma mem_pre_twoBlock {S T : RigidSubset (Fin (n + 1)) 0} {u : Fin (n + 1)} :
-    u ∈ FinPt.pre (twoBlock S T) {1, 2} ↔ u ≠ 0 ∧ (u ∈ S.carrier ∨ u ∈ T.carrier) := by
-  rw [FinPt.mem_pre, twoBlock]
-  by_cases h0 : u = 0
-  · simp [h0]
-  · by_cases hS : u ∈ S.carrier <;> by_cases hT : u ∈ T.carrier <;> simp [h0, hS, hT]
-
-/-- **`cmpWord` lists `S ⊔ T` by `σ_c`**: for disjoint pointed `S, T ⊆ {0, …, n}` the target
-`ordList S ++ ordList T` of the comparison word `cmpWord S T h` is the nonbase part of `S ⊔ T`
-listed by the permutation `FinPt.fibreSort` of the collapse `twoBlock S T` at `{1, 2}`. -/
-theorem act_cmpWord_eq_fibreSort (S T : RigidSubset (Fin (n + 1)) 0) (h : Disj S T) :
-    (act (cmpWord S T h) (ordList (S ⊔ T))).map Subtype.val =
-      List.ofFn fun i => (FinPt.pre (twoBlock S T) {1, 2}).orderEmbOfFin rfl
-        ((FinPt.fibreSort (twoBlock S T) {1, 2}).symm i) := by
-  rw [act_cmpWord]
-  set c := twoBlock S T
-  have hcS : ∀ x : {s : Fin (n + 1) // s ≠ 0}, x ∈ ordList S → c x = 1 := fun x hx => by
-    simp [c, twoBlock, x.2, mem_ordList.1 hx]
-  have hcT : ∀ x : {s : Fin (n + 1) // s ≠ 0}, x ∈ ordList T → c x = 2 := fun x hx => by
-    have hS : (x : Fin (n + 1)) ∉ S.carrier := fun hS => x.2 (disj_iff.1 h _ hS (mem_ordList.1 hx))
-    simp [c, twoBlock, x.2, hS, mem_ordList.1 hx]
-  have hsort : ∀ U : RigidSubset (Fin (n + 1)) 0, (ordList U).Pairwise (· < ·) := fun U =>
-    ((Finset.pairwise_sort _ _).and (ordList_nodup U)).imp fun h => lt_of_le_of_ne h.1 h.2
-  refine List.Perm.eq_of_pairwise
-    (le := fun u v => toLex ((c u : ℕ), u) < toLex ((c v : ℕ), v))
-    (fun a b _ _ h1 h2 => absurd h2 (lt_asymm h1)) ?_ ?_ ?_
-  · rw [List.pairwise_map, List.pairwise_append]
-    refine ⟨(hsort S).imp_of_mem fun {x y} hx hy hxy => ?_,
-      (hsort T).imp_of_mem fun {x y} hx hy hxy => ?_, fun x hx y hy => ?_⟩
-    · exact Prod.Lex.toLex_lt_toLex.2 (Or.inr ⟨by rw [hcS x hx, hcS y hy], hxy⟩)
-    · exact Prod.Lex.toLex_lt_toLex.2 (Or.inr ⟨by rw [hcT x hx, hcT y hy], hxy⟩)
-    · refine Prod.Lex.toLex_lt_toLex.2 (Or.inl ?_)
-      rw [hcS x hx, hcT y hy]
-      show ((1 : Fin 3) : ℕ) < ((2 : Fin 3) : ℕ)
-      decide
-  · refine List.pairwise_ofFn.2 fun i j hij => ?_
-    exact (FinPt.fibreSort_lt_fibreSort_iff c {1, 2} ((FinPt.fibreSort c {1, 2}).symm i)
-      ((FinPt.fibreSort c {1, 2}).symm j)).1 (by simpa using hij)
-  · refine (List.perm_ext_iff_of_nodup ?_ ?_).2 fun x => ?_
-    · exact ((ordList_sup_perm h).nodup_iff.1 (ordList_nodup _)).map Subtype.val_injective
-    · exact List.nodup_ofFn.2
-        (((FinPt.pre c {1, 2}).orderEmbOfFin rfl).injective.comp (Equiv.injective _))
-    · simp only [List.mem_map, List.mem_append, List.mem_ofFn, mem_ordList]
-      constructor
-      · rintro ⟨t, ht, rfl⟩
-        have hu : (t : Fin (n + 1)) ∈ FinPt.pre c {1, 2} := mem_pre_twoBlock.2 ⟨t.2, ht⟩
-        refine ⟨FinPt.fibreSort c {1, 2} (FinPt.rkFin _ hu), ?_⟩
-        rw [Equiv.symm_apply_apply, FinPt.orderEmbOfFin_rkFin]
-      · rintro ⟨i, rfl⟩
-        have hu := mem_pre_twoBlock.1 (Finset.orderEmbOfFin_mem (FinPt.pre c {1, 2}) rfl
-          ((FinPt.fibreSort c {1, 2}).symm i))
-        exact ⟨⟨_, hu.1⟩, hu.2, rfl⟩
-
-end TwoBlock
 
 end StableAdams.SectionedFibrationClassification

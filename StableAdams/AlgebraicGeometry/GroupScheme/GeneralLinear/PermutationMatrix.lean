@@ -147,28 +147,15 @@ lemma blockSwap_val {i j : ℕ} (k : Fin (i + j)) :
   have := key (finCongr (Nat.add_comm i j) k)
   simpa [blockSwap] using this
 
-lemma blockPerm_val {i j : ℕ} (σ : Equiv.Perm (Fin i)) (τ : Equiv.Perm (Fin j)) (k : Fin (i + j)) :
-    (blockPerm σ τ k).val =
-      if h : k.val < i then (σ ⟨k, h⟩).val else i + (τ ⟨k - i, by omega⟩).val :=
-  Equiv.Perm.val_blockSum₂ σ τ k
-
-/-- This block swap is the inverse of the symmetry `σ_{i,j}` (`Equiv.Perm.blockSwap`): it moves the
-first `j` positions behind the last `i`. -/
-lemma blockSwap_eq_inv (i j : ℕ) : blockSwap i j = (Equiv.Perm.blockSwap i j)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one]
-  refine Equiv.ext fun k => Fin.ext ?_
-  simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, Equiv.Perm.val_blockSwap, blockSwap_val]
-  split_ifs <;> omega
-
 /-- The hexagon for block swaps, as permutations. -/
 lemma blockSwap_hexagon (i j k : ℕ) :
     (finCongr (Nat.add_assoc i j k)).permCongr (blockSwap (i + j) k) =
-      blockPerm 1 (blockSwap j k) *
+      Equiv.Perm.blockSum₂ 1 (blockSwap j k) *
         (finCongr (rankHex i j k)).permCongr
-          (blockPerm (blockSwap i k) 1) := by
+          (Equiv.Perm.blockSum₂ (blockSwap i k) 1) := by
   ext r
   simp only [Equiv.permCongr_apply, finCongr_apply, Fin.val_cast, Equiv.Perm.mul_apply,
-    finCongr_symm, blockSwap_val, blockPerm_val, Equiv.Perm.one_apply]
+    finCongr_symm, blockSwap_val, Equiv.Perm.val_blockSum₂, Equiv.Perm.one_apply]
   split_ifs <;> simp_all <;> omega
 
 end perms
@@ -191,7 +178,7 @@ lemma monoMat_one_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) :
 
 lemma blockMat_monoMat_one {i j : ℕ} (σ : Equiv.Perm (Fin i)) (τ : Equiv.Perm (Fin j)) :
     blockMat (monoMat σ fun _ => (1 : R)) (monoMat τ fun _ => 1) =
-      monoMat (blockPerm σ τ) fun _ => 1 := by
+      monoMat (Equiv.Perm.blockSum₂ σ τ) fun _ => 1 := by
   rw [blockMat_monoMat]
   congr 1
   funext r

@@ -160,13 +160,13 @@ lemma catIdx : i + 1 + (j + 1) = i + j + 1 + 1 := by omega
 /-- Block concatenation of permutations, indexed by `Fin (i+j+2)`. -/
 def catPerm (σ : Equiv.Perm (Fin (i + 1))) (τ : Equiv.Perm (Fin (j + 1))) :
     Equiv.Perm (Fin (i + j + 1 + 1)) :=
-  (finCongr catIdx).permCongr (blockPerm σ τ)
+  (finCongr catIdx).permCongr (Equiv.Perm.blockSum₂ σ τ)
 
 lemma catPerm_lt (σ : Equiv.Perm (Fin (i + 1))) (τ : Equiv.Perm (Fin (j + 1)))
     (k : Fin (i + j + 1 + 1)) (hk : k.val < i + 1) :
     (catPerm σ τ k).val = (σ ⟨k, hk⟩).val := by
   have e : (finCongr catIdx).symm k = Fin.castAdd (j + 1) ⟨k, hk⟩ := Fin.ext rfl
-  simp only [catPerm, Equiv.permCongr_apply, e, blockPerm_castAdd, finCongr_apply,
+  simp only [catPerm, Equiv.permCongr_apply, e, Equiv.Perm.blockSum₂_castAdd, finCongr_apply,
     Fin.val_cast, Fin.val_castAdd]
 
 lemma catPerm_ge (σ : Equiv.Perm (Fin (i + 1))) (τ : Equiv.Perm (Fin (j + 1)))
@@ -174,7 +174,7 @@ lemma catPerm_ge (σ : Equiv.Perm (Fin (i + 1))) (τ : Equiv.Perm (Fin (j + 1)))
     (catPerm σ τ k).val = i + 1 + (τ ⟨k - (i + 1), by omega⟩).val := by
   have e : (finCongr catIdx).symm k = Fin.natAdd (i + 1) ⟨k - (i + 1), by omega⟩ :=
     Fin.ext (by simp; omega)
-  simp only [catPerm, Equiv.permCongr_apply, e, blockPerm_natAdd, finCongr_apply,
+  simp only [catPerm, Equiv.permCongr_apply, e, Equiv.Perm.blockSum₂_natAdd, finCongr_apply,
     Fin.val_cast, Fin.val_natAdd]
 
 end block

@@ -86,8 +86,9 @@ lemma map_cast_finRange {a b : ℕ} (h : a = b) :
 
 /-- The arity identity for iterated substitution. -/
 lemma sum_sigma_fin {k : ℕ} (n : Fin k → ℕ) (m : Fin (∑ a, n a) → ℕ) :
-    ∑ c, m c = ∑ a, ∑ i : Fin (n a), m (finSigmaFinEquiv ⟨a, i⟩) :=
-  Perm.sum_pushSizes n m
+    ∑ c, m c = ∑ a, ∑ i : Fin (n a), m (finSigmaFinEquiv ⟨a, i⟩) := by
+  rw [← Fintype.sum_sigma (fun (x : Σ a, Fin (n a)) => m (finSigmaFinEquiv x))]
+  exact (Fintype.sum_equiv finSigmaFinEquiv _ _ (fun _ => rfl)).symm
 
 /-- **Reassociation of block labels.** -/
 theorem finSigmaFinEquiv_assoc {k : ℕ} (n : Fin k → ℕ) (m : Fin (∑ a, n a) → ℕ) (a : Fin k)
