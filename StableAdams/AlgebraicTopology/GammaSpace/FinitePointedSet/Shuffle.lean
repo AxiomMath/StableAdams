@@ -102,6 +102,100 @@ lemma val_inflate {k : ℕ} (Q : Perm (Fin k)) (n : Fin k → ℕ) (a : Fin k) (
   rw [inflate_apply, Fin.val_cast, val_finSigmaFinEquiv]
   rfl
 
+/-! ### Inflations compose -/
+
+/-- Summing over the positions before `⟨a, i⟩`: the whole earlier blocks, then the beginning of
+block `a`. -/
+lemma sum_filter_lt_finSigmaFinEquiv {M : Type*} [AddCommMonoid M] {k : ℕ} {n : Fin k → ℕ}
+    (f : Fin (∑ a, n a) → M) (a : Fin k) (i : Fin (n a)) :
+    ∑ c ∈ univ.filter (· < finSigmaFinEquiv (⟨a, i⟩ : Σ a, Fin (n a))), f c =
+      ∑ a' ∈ univ.filter (· < a), ∑ j : Fin (n a'), f (finSigmaFinEquiv ⟨a', j⟩) +
+        ∑ j ∈ univ.filter (· < i), f (finSigmaFinEquiv ⟨a, j⟩) := by
+  set x := finSigmaFinEquiv (⟨a, i⟩ : Σ a, Fin (n a))
+  have hsig : ∑ c ∈ univ.filter (· < x), f c =
+      ∑ a', ∑ j : Fin (n a'), if finSigmaFinEquiv ⟨a', j⟩ < x then f (finSigmaFinEquiv ⟨a', j⟩)
+        else 0 := by
+    rw [sum_filter, ← Fintype.sum_sigma (fun y : Σ a, Fin (n a) =>
+      if finSigmaFinEquiv y < x then f (finSigmaFinEquiv y) else 0)]
+    exact (Fintype.sum_equiv finSigmaFinEquiv _ _ (fun _ => rfl)).symm
+  rw [hsig, ← sum_filter_add_sum_filter_not univ (· < a)]
+  congr 1
+  · refine sum_congr rfl fun a' ha' => sum_congr rfl fun j _ => if_pos ?_
+    exact finSigmaFinEquiv_lt_of_fst_lt (mem_filter.1 ha').2
+  · rw [← sum_filter_add_sum_filter_not _ (· = a), filter_filter]
+    have h1 : (univ.filter fun a' => ¬a' < a ∧ a' = a) = {a} := by
+      ext a'; simp only [mem_filter, mem_univ, true_and, mem_singleton]
+      exact ⟨fun h => h.2, fun h => ⟨h ▸ lt_irrefl _, h⟩⟩
+    have h2 : ∑ a' ∈ (univ.filter fun a' => ¬a' < a).filter (fun a' => ¬a' = a),
+        ∑ j : Fin (n a'), (if finSigmaFinEquiv ⟨a', j⟩ < x then f (finSigmaFinEquiv ⟨a', j⟩)
+          else 0) = 0 := by
+      refine sum_eq_zero fun a' ha' => sum_eq_zero fun j _ => if_neg ?_
+      simp only [mem_filter, mem_univ, true_and] at ha'
+      have : a < a' := lt_of_le_of_ne (not_lt.1 ha'.1) (Ne.symm ha'.2)
+
+      exact not_lt.2 (finSigmaFinEquiv_lt_of_fst_lt (x := ⟨a, i⟩) (y := ⟨a', j⟩) this).le
+    rw [h1, sum_singleton, h2, add_zero, sum_filter]
+    exact sum_congr rfl fun j _ => by
+      simp only [x, finSigmaFinEquiv_lt_finSigmaFinEquiv_iff]
+
+/-- The block sizes `d(I)`: the total size of the sub-blocks of each block. -/
+abbrev pushSizes {k : ℕ} (n : Fin k → ℕ) (I : Fin (∑ a, n a) → ℕ) (a : Fin k) : ℕ :=
+  ∑ i : Fin (n a), I (finSigmaFinEquiv ⟨a, i⟩)
+
+lemma sum_pushSizes {k : ℕ} (n : Fin k → ℕ) (I : Fin (∑ a, n a) → ℕ) :
+    ∑ c, I c = ∑ a, pushSizes n I a := by
+  rw [← Fintype.sum_sigma (fun x : Σ a, Fin (n a) => I (finSigmaFinEquiv x))]
+  exact (Fintype.sum_equiv finSigmaFinEquiv _ _ (fun _ => rfl)).symm
+
+private lemma sum_filter_lt_congr {k : ℕ} (n : Fin k → ℕ) (g : (Σ a, Fin (n a)) → ℕ)
+    {a₁ a : Fin k} (h : a₁ = a) (i₁ : Fin (n a₁)) (i : Fin (n a)) (hi : (i₁ : ℕ) = i) :
+    ∑ j ∈ univ.filter (· < i₁), g ⟨a₁, j⟩ = ∑ j ∈ univ.filter (· < i), g ⟨a, j⟩ := by
+  subst h
+  rw [Fin.ext hi]
+
+/-- **Inflations compose**: `(Q^[n])^[I] = Q^[n(I)]`, where `n(I)` gives each block the total size
+of its sub-blocks. -/
+theorem inflate_inflate {k : ℕ} (Q : Perm (Fin k)) (n : Fin k → ℕ) (I : Fin (∑ a, n a) → ℕ) :
+    inflate (inflate Q n) I =
+      (finCongr (sum_pushSizes n I)).symm.permCongr (inflate Q (pushSizes n I)) := by
+  refine Equiv.ext fun x => Fin.ext ?_
+  obtain ⟨⟨y, l⟩, rfl⟩ := finSigmaFinEquiv.surjective x
+  obtain ⟨⟨a, i⟩, rfl⟩ := finSigmaFinEquiv.surjective y
+  -- the right-hand side
+  have hz : (∑ j ∈ univ.filter (· < i), I (finSigmaFinEquiv ⟨a, j⟩) + l : ℕ) <
+      pushSizes n I a := by
+    have hsub : insert i (univ.filter (· < i)) ⊆ univ := subset_univ _
+    have := sum_le_sum_of_subset (f := fun j => I (finSigmaFinEquiv (⟨a, j⟩ : Σ a, Fin (n a))))
+      hsub
+    rw [sum_insert (by simp)] at this
+    have := l.2
+    simp only [pushSizes]
+    omega
+  have hx : Fin.cast (sum_pushSizes n I)
+      (finSigmaFinEquiv (⟨finSigmaFinEquiv ⟨a, i⟩, l⟩ : Σ c, Fin (I c))) =
+      finSigmaFinEquiv (⟨a, ⟨_, hz⟩⟩ : Σ a, Fin (pushSizes n I a)) := by
+    refine Fin.ext ?_
+    rw [Fin.val_cast, val_finSigmaFinEquiv, val_finSigmaFinEquiv, sum_filter_lt_finSigmaFinEquiv]
+    simp only [pushSizes]
+    omega
+  simp only [Equiv.permCongr_apply, Equiv.symm_symm, finCongr_symm, finCongr_apply, Fin.val_cast]
+  rw [hx, val_inflate, val_inflate, inflate_apply]
+  -- the left-hand side: reindex the sum over the positions before the image block
+  have hcast : ∑ c ∈ univ.filter (· < Fin.cast (sum_comp_symm Q n)
+        (finSigmaFinEquiv (⟨Q a, Fin.cast (by simp) i⟩ : Σ b, Fin (n (Q.symm b))))),
+        I ((inflate Q n).symm c) =
+      ∑ c ∈ univ.filter (· < finSigmaFinEquiv (⟨Q a, Fin.cast (by simp) i⟩ :
+          Σ b, Fin (n (Q.symm b)))),
+        I ((inflate Q n).symm (Fin.cast (sum_comp_symm Q n) c)) := by
+    refine (sum_equiv (finCongr (sum_comp_symm Q n)) (fun c => ?_) (fun c _ => rfl)).symm
+    simp [Fin.lt_def]
+  rw [hcast, sum_filter_lt_finSigmaFinEquiv]
+  simp only [inflate_symm_apply]
+  rw [sum_filter_lt_congr n (fun y => I (finSigmaFinEquiv y)) (Q.symm_apply_apply a) _ i
+    (by simp)]
+  simp only [pushSizes]
+  omega
+
 /-! ### Block sums -/
 
 /-- The **block sum** `τ₀ ⊕ ⋯ ⊕ τ_{k-1}` of permutations of blocks of sizes `n`, acting inside
