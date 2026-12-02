@@ -208,7 +208,7 @@ include hpq in
 theorem adamsOperation_ne_id (e) (he : IsZeroSectionZigzag _ _ e) :
     hoConjugate (fractureAdamsOperation p q) (fractureToKuIso p q e) ≠ 𝟙 _ := by
   intro h
-  have h8 := (namedObjects p q hpq).2 e he 1
+  have h8 := (namedObjects p q hpq).2.2 e he 1
   obtain ⟨φ⟩ := kuLocalRankPullback_stableHomotopyGroup_even p 0
   have hD : (2 * ((1 : ℕ) : ℤ)) = ((2 * 0 : ℕ) : ℤ) + 2 := by norm_num
   rw [hD] at h8

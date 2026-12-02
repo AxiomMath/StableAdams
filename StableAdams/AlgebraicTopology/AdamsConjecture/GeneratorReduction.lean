@@ -68,6 +68,7 @@ theorem plac_target_iff_namedOrbit_coordinate :
 include hpq in
 theorem namedObjectsFor : NamedObjectsFor p q :=
   ⟨StableAdams.EvenPicardSpectrum.MayRectification.rectifiedMayToEvenPicard_weak p,
+    kuIsoCompactifiedBGL_integral p,
     fun e _ n x ↦ placConjAdams_nonnegativeEven p q hpq (fractureToKuIso p q e) n x⟩
 
 end StableAdams.PLocalStableAdamsConjecture
