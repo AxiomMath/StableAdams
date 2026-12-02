@@ -19,8 +19,7 @@ input labels.
   by `finSigmaFinEquiv ⟨a, i⟩`, consecutively (`enum`).
 * `SetOperad.Str O`: a unital symmetric operad structure on a family `O : ℕ → Type u` (right
   `Σ_r`-actions, substitution `comp n x y : O (∑ a, n a)`, unit, associativity, two unit laws,
-  the two equivariance laws with the inflation `Equiv.Perm.inflate` and the block sum
-  `Equiv.Perm.blockSum`).
+  the two equivariance laws with `Equiv.Perm.inflate`, `Equiv.Perm.blockSum`).
 * `permStr : SetOperad.Str (fun r => Equiv.Perm (Fin r))`: relabeling `x · τ = τ⁻¹ * x`
   (the list `(ofFn x).map τ⁻¹`), substitution replacing each letter `a` of the outer list by the
   ordered list of the inputs of block `a` (`toList_comp`).
@@ -147,7 +146,7 @@ structure Str (O : ℕ → Type u) where
   equivariance_outer : ∀ {k : ℕ} (n : Fin k → ℕ) (x : O k) (σ : Perm (Fin k))
     (y : ∀ a, O (n a)),
     comp n (act x σ) y =
-      act (castArity (Perm.sum_comp_symm σ n)
+      act (castArity (Equiv.sum_comp σ.symm n)
         (comp (fun a => n (σ.symm a)) x (fun a => y (σ.symm a)))) (σ.inflate n)
   equivariance_inner : ∀ {k : ℕ} (n : Fin k → ℕ) (x : O k) (y : ∀ a, O (n a))
     (τ : ∀ a, Perm (Fin (n a))),

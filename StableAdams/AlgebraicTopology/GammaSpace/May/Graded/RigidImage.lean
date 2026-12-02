@@ -3,7 +3,6 @@ module
 public import StableAdams.AlgebraicTopology.GammaSpace.May.Graded.NatGrade
 public import StableAdams.AlgebraicTopology.GammaSpace.May.Category.RigidSubset
 public import Mathlib.CategoryTheory.Widesubcategory
-public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Shuffle
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
@@ -25,17 +24,77 @@ namespace StableAdams.SectionedFibrationClassification
 
 variable {A B C : Type*} [Fintype A] [DecidableEq A] [DecidableEq B] [DecidableEq C]
 
-export StableAdams.GammaSpaceHomotopyTheory (rigidImage mem_rigidImage base_mem_rigidImage
-  rigidImage_mono rigidImage_base rigidImage_id)
+/-- The graded rigid image `d_I(U)`. -/
+def rigidImage (d : A → B) (b₀ : B) (I : A → ℕ) (U : Finset A) : Finset B :=
+  insert b₀ ((U.image d).filter fun b => b ≠ b₀ ∧ ∀ a, d a = b → a ∈ U ∨ I a = 0)
 
-variable {d : A → B} {b₀ : B} {a₀ : A}
+variable {d : A → B} {b₀ : B} {I : A → ℕ} {U V : Finset A}
+
+lemma mem_rigidImage {b : B} :
+    b ∈ rigidImage d b₀ I U ↔
+      b = b₀ ∨ (b ≠ b₀ ∧ (∃ a ∈ U, d a = b) ∧ ∀ a, d a = b → a ∈ U ∨ I a = 0) := by
+  simp only [rigidImage, mem_insert, mem_filter, mem_image]
+  tauto
+
+lemma base_mem_rigidImage : b₀ ∈ rigidImage d b₀ I U := mem_insert_self _ _
+
+lemma rigidImage_mono (h : U ⊆ V) : rigidImage d b₀ I U ⊆ rigidImage d b₀ I V := by
+  intro b hb
+  rw [mem_rigidImage] at hb ⊢
+  rcases hb with hb | ⟨hb, ⟨a, ha, rfl⟩, hall⟩
+  · exact Or.inl hb
+  · exact Or.inr ⟨hb, ⟨a, h ha, rfl⟩, fun a' ha' => (hall a' ha').imp_left (@h a')⟩
+
+variable {a₀ : A}
+
+lemma rigidImage_base (hd : d a₀ = b₀) : rigidImage d b₀ I {a₀} = {b₀} := by
+  ext b
+  rw [mem_rigidImage, mem_singleton]
+  constructor
+  · rintro (h | ⟨hb, ⟨a, ha, rfl⟩, -⟩)
+    · exact h
+    · rw [mem_singleton] at ha; subst ha; exact absurd hd hb
+  · exact Or.inl
+
+lemma rigidImage_id (hU : a₀ ∈ U) : rigidImage id a₀ I U = U := by
+  ext b
+  rw [mem_rigidImage]
+  constructor
+  · rintro (rfl | ⟨-, ⟨a, ha, rfl⟩, -⟩)
+    · exact hU
+    · exact ha
+  · intro hb
+    by_cases hb0 : b = a₀
+    · exact Or.inl hb0
+    · exact Or.inr ⟨hb0, ⟨b, hb, rfl⟩, fun a ha => Or.inl (by rw [← ha] at hb; exact hb)⟩
 
 /-- Strict composition: `(c ∘ d)_I = c_J ∘ d_I` with `J = d_* I`; only `c` must be pointed. -/
 lemma rigidImage_comp [Fintype B] {c₀ : C} (c : B → C) (hc : c b₀ = c₀) (I : NatGrade A a₀)
     (U : Finset A) :
-    rigidImage (c ∘ d) c₀ I U = rigidImage c c₀ (NatGrade.push d b₀ I) (rigidImage d b₀ I U) :=
-  GammaSpaceHomotopyTheory.rigidImage_comp_of_zero_iff c hc _
-    (fun _ hb => NatGrade.push_eq_zero_iff _ _ hb) U
+    rigidImage (c ∘ d) c₀ I U = rigidImage c c₀ (NatGrade.push d b₀ I) (rigidImage d b₀ I U) := by
+  ext u
+  rw [mem_rigidImage, mem_rigidImage]
+  by_cases hu : u = c₀
+  · simp [hu]
+  simp only [hu, false_or, ne_eq, not_false_eq_true, true_and, Function.comp_apply]
+  constructor
+  · rintro ⟨⟨t, htU, rfl⟩, hall⟩
+    have hd : ∀ s, c s = c (d t) → s ≠ b₀ := fun s hs h => hu (by rw [← hs, h, hc])
+    refine ⟨⟨d t, mem_rigidImage.2 (Or.inr ⟨hd _ rfl, ⟨t, htU, rfl⟩,
+      fun t' ht' => hall t' (by rw [ht'])⟩), rfl⟩, fun s hs => ?_⟩
+    by_cases hex : ∃ t' ∈ U, d t' = s
+    · exact Or.inl (mem_rigidImage.2 (Or.inr ⟨hd s hs, hex,
+        fun t' ht' => hall t' (by rw [ht', hs])⟩))
+    · refine Or.inr ((NatGrade.push_eq_zero_iff _ _ (hd s hs)).2 fun t' ht' => ?_)
+      exact (hall t' (by rw [ht', hs])).resolve_left fun h => hex ⟨t', h, ht'⟩
+  · rintro ⟨⟨s, hs, rfl⟩, hall⟩
+    have hs0 : s ≠ b₀ := by rintro rfl; exact hu hc
+    obtain ⟨t, htU, rfl⟩ := ((mem_rigidImage.1 hs).resolve_left hs0).2.1
+    refine ⟨⟨t, htU, rfl⟩, fun t' ht' => ?_⟩
+    have hd' : d t' ≠ b₀ := fun h => hu (by rw [← ht', h, hc])
+    rcases hall (d t') ht' with h | h
+    · exact ((mem_rigidImage.1 h).resolve_left hd').2.2 t' rfl
+    · exact Or.inr ((NatGrade.push_eq_zero_iff _ _ hd').1 h t' rfl)
 
 /-! ### The induced functors on direct and inverse maps -/
 
