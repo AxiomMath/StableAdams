@@ -7,9 +7,8 @@ permutative categories, rigid sections) and from Section 5 (Adams operations, th
 square, ku_(p), the Picard spectrum, homotopy orbits). Section 4 (étale homotopy types) is covered
 only where its objects enter the statement directly.
 
-**Reference.** P. Bhattacharya, N. Kitchloo, *The p-local stable Adams conjecture: Erratum*,
-arXiv:1803.11014v5 (24 Feb 2026). Numbering and page numbers below refer to that version. If the
-formalization follows a later manuscript, page numbers may differ.
+**Reference.** N. Kitchloo, *The p-local stable Adams conjecture*, unpublished manuscript, the
+version the formalization follows. Numbering below refers to that manuscript.
 
 **Method.** Two independent read-throughs of the statement, of `StableAdams/StatementChecks.lean`
 and of the definition chains of every named object, each compared with the paper. Where they
@@ -19,15 +18,15 @@ relative to `StableAdams/AlgebraicTopology/` unless they start with `StableAdams
 ## Conclusion
 
 Nothing found changes the meaning of Theorem 5.12. Two places where the formal statement was weaker
-than the paper are strengthened in this PR (§1). The remaining differences are listed in §2–§3;
+than the paper are strengthened alongside this review (§1). The remaining differences are listed in §2–§3;
 none of them makes a clause vacuous.
 
-## 1. Strengthened in this PR
+## 1. Strengthened alongside this review
 
 | | Before | After | Why |
 |---|---|---|---|
 | S1, clause 1(b) | `frameJ` commutes with the projections to the base, and that square is homotopy cartesian. The challenge notes said section compatibility was not stated. | `frameJ` also commutes, strictly, with the sections (the inclusions of the zero support): new lemma `rigidDiagram_frameJ_section`, a new conjunct of `UnaryJClassifiesBorelBundle`. | The paper classifies *sectioned* fibrations (Def 3.17, Thm A.3), and the README says the rank-n statement holds "section included". Without the sections, the section at infinity, which is what makes J the J-homomorphism, does not enter the statement. |
-| S2, `namedObjects` | No clause constrained `kuIsoCompactifiedBGL p`. | New second part: `kuIsoCompactifiedBGL p` carries the model's own integral rank map to `kuUnderlineToHZ p`, i.e. it is an identification over Hℤ (`kuIsoCompactifiedBGL_integral`). | This is the identification of ku_(p) with the spectrum of the Γ-space in the proof of Thm 5.12 (p. 41). The rank map is defined from the model alone, so the clause is not circular, and it rules out comparisons that scramble π₀. |
+| S2, `namedObjects` | No clause constrained `kuIsoCompactifiedBGL p`. | New second part: `kuIsoCompactifiedBGL p` carries the model's own integral rank map to `kuUnderlineToHZ p`, i.e. it is an identification over Hℤ (`kuIsoCompactifiedBGL_integral`). | The paper defines ku_(p) as a pullback over Hℤ (Section 1), the spectra of Γ-spaces over 𝒩 lie over ∇(𝒩) = Hℤ (Ex 3.13), and the proof of Thm 5.12 identifies ku_(p) with the spectrum of the Γ-space. The rank map is defined from the model alone, so the clause is not circular, and it rules out comparisons that scramble π₀. |
 
 Checked: full build of the library, Challenge and Solution; `#print axioms` for `main` and
 `namedObjects` gives `propext, Classical.choice, Quot.sound`; the Challenge and Solution statements
@@ -37,8 +36,8 @@ are identical. Comparator was not run.
 
 | Paper | Lean | Verdict |
 |---|---|---|
-| Def 2.1 Γ-spaces, specialness (p. 6) | `GammaSpace`, `IsSpecial` (`GammaSpace/Basic.lean`) | matches |
-| Defs 2.4–2.6 spectra, Segal's ∇ (p. 7) | `Spectrum`, `nabla` | matches |
+| Def 2.1 Γ-spaces, specialness | `GammaSpace`, `IsSpecial` (`GammaSpace/Basic.lean`) | matches |
+| Defs 2.4–2.6 spectra, Segal's ∇ | `Spectrum`, `nabla` | matches |
 | Def 2.3 Γ-spaces over 𝒩 | `GradedGamma` | equivalent, proved (`ofOverNat`) |
 | Construction 3.3, Def 3.4, Thm 3.2 | `MayObj`, `maySingGamma`, `maySingGamma_isSpecial` | matches |
 | Def 3.5 | `GradedTPC` | matches; see §3.1 |
@@ -49,19 +48,19 @@ are identical. Comparator was not run.
 | Ex 3.14 | `glTPC`, `compactifiedGLRigidSections` | matches |
 | Ex 3.16 | zero section of `BG_X(X)` ≅ `BG_X`: `mayZeroSectionLabelIso` (`AdamsConjecture/PicardComparison/Zigzag/RectifiedTotal.lean`) | proved |
 | Remark 1, p-localization in Thm 5.10 | `componentwisePLocalization`, `pUFunctor` | localization proved for simply connected spaces of finite type; hypotheses proved for the sections used |
-| Def 5.1, Remark 21 | `psiAFSTop`, `wittComplexEmbedding q`: ψ∘ι = ι∘F with F the Witt lift of x ↦ x^q; étale nodes use ψ⁻¹ as on p. 32 | matches |
+| Def 5.1, Remark 21 | `psiAFSTop`, `wittComplexEmbedding q`: ψ∘ι = ι∘F with F the Witt lift of x ↦ x^q; étale nodes use ψ⁻¹, as in the paragraph before Def 5.4 | matches |
 | Def 5.9 | `afsObj`, `arithmeticFractureBGL` | matches (each section is the homotopy pullback) |
 | Thm 5.10 | setup clause, `IsZeroSectionZigzag`, `fractureAdamsOperation` | matches |
 | Remark 24 | `namedObjects`: ψ^q acts on π₂ₙ by qⁿ | matches |
-| hCE, J_q, p. 39 ("we may make a canonical choice for Jq") | `homotopyOrbits`, `homotopyOrbitJ`; the Γ-level choice equals the map used (`endomorphismDerivedInvariant_compare`) | matches |
+| hCE, J_q, before Thm 5.11 ("we may make a canonical choice for 𝔍_q") | `homotopyOrbits`, `homotopyOrbitJ`; the Γ-level choice equals the map used (`endomorphismDerivedInvariant_compare`) | matches |
 | Thm 5.11 | `homotopyOrbitPiOneGenerator`, `picardPiOneUnitCoordinate`, `primeLocalUnit` | the Lean clause implies the paper's; since q ≠ q⁻¹ in ℤ_(p), no change of convention makes it trivial |
-| pic^ev S_(p), pp. 1–2 | `evenPicardSpectrum` (pullback along ×2) | matches |
+| pic^ev S_(p), Section 1 | `evenPicardSpectrum` (pullback along ×2) | matches |
 
 ## 3. Differences left open (low severity)
 
 1. **Def 3.5 / Thm 3.12.** `mayRigS` assumes `ConstantSymmetry` (the label of σ is one constant
    unit per pair of grades) and `PointedLabels` (Gᵢ fixes the basepoint of Xᵢ). The second is the
-   paper's assumption in the proof of Thm 3.12 (p. 16). The first is weaker than Remark 8 (σ is a
+   paper's assumption in the proof of Thm 3.12. The first is weaker than Remark 8 (σ is a
    block permutation in Σᵢ ⊂ Gᵢ), which the paper asserts for all later examples. Both are proved
    for every instance used. Thm 3.12 is formalized for a narrower class than the paper states.
 2. **Def 3.17(3).** `IsSectioned.structuralSmash` uses the strict pushout, the paper the homotopy
@@ -80,7 +79,5 @@ are identical. Comparator was not run.
 6. **Picard side.** It is not proved that the category in which `pic S_(p)` is formed is that of
    S_(p)-modules, nor that `rankSpectrum` is the Postnikov approximation. Homotopy groups are
    calibrated in `StableAdams/StatementChecks.lean`. The paper uses two descriptions of pic^ev
-   (pp. 1–2 and p. 41); Lean uses the first.
+   (Section 1 and the proof of Thm 5.12); Lean uses the first.
 7. **Base vertices** of the fracture model are fixed; no independence lemma.
-8. **Attribution.** README, the challenge file and docstrings cite "Kitchloo"; arXiv v5 is by
-   Bhattacharya and Kitchloo. Left unchanged here pending the reference manuscript.

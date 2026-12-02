@@ -9,8 +9,10 @@ import StableAdams.Tactic.Extensions
 /-!
 # The source comparison over `Hℤ`
 
-Kitchloo, proof of Theorem 5.12 (p. 41): `ku_(p)` is identified with the spectrum of the
-`p`-localization of Example 3.14 as a spectrum over `Hℤ`.
+Kitchloo defines `ku_(p)` as a pullback over `Hℤ` (Section 1), the spectra of `Γ`-spaces over `𝒩`
+lie over `∇(𝒩) = Hℤ` (Example 3.13), and the proof of Theorem 5.12 identifies `ku_(p)` with the
+spectrum of the `p`-localization of Example 3.14. This file shows that this identification is one
+over `Hℤ`.
 
 * `reedyZeroSectionIntegralRank A`: the integral rank map of the spectrum of `reedyZeroSection A` to
   `Hℤ`, induced by the grading of the zero-section `Γ`-space of the Reedy replacement of `A` over `𝒩`.
@@ -79,9 +81,9 @@ theorem kuIsoLocalizedBGL_hom_integralRank :
   exact ((ho_zeroSpectrumIntegralRank_natural (zeroNatGraded (ηR.app Bcl))).trans
     (kuIsoLocalizedBGL_integral p).symm)
 
-/-- **The source comparison over `Hℤ`** (Kitchloo, proof of Theorem 5.12, p. 41): `kuIsoCompactifiedBGL p`
-carries the integral rank map of the `p`-localization of Example 3.14 to the map
-`kuUnderlineToHZ p` of `ku_(p)` to `Hℤ`. -/
+/-- **The source comparison over `Hℤ`** (Kitchloo, proof of Theorem 5.12):
+`kuIsoCompactifiedBGL p` carries the integral rank map of the `p`-localization of Example 3.14 to
+the map `kuUnderlineToHZ p` of `ku_(p)` to `Hℤ`. -/
 theorem kuIsoCompactifiedBGL_integral :
     (kuIsoCompactifiedBGL p).hom ≫
         reedyZeroSectionIntegralRank

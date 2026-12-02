@@ -219,7 +219,9 @@ The left leg of the roof, from `mayApex p` to the spectrum of that `Γ`-space, i
 (`sphereMayOperatorBarToZeroSection_weak`), which the definition of `mayToEvenPicardHo p` uses.
 
 The second part of `namedObjects` constrains `kuIsoCompactifiedBGL p` to be an identification of
-spectra over `Hℤ`, as in the proof of Theorem 5.12 in the paper (p. 41):
+spectra over `Hℤ`. In the paper, `ku_(p)` is defined as a pullback over `Hℤ` (Section 1), the
+spectra of the `Γ`-spaces of Theorem 3.12 lie over `∇(𝒩) = Hℤ` (Example 3.13), and the proof of
+Theorem 5.12 identifies the spectrum of `BGL^top_(p)(ℂ)` with `ku_(p)`:
 * `kuUnderlineToHZ p` (`AdamsConjecture/StableJHomomorphism/Defs.lean`) is the map of `ku_(p)` to
   `Hℤ`: the projection of the homotopy pullback `kuLocalRankPullback p` to its `Hℤ` corner, a
   fibrant replacement of `liftedIntegerGamma.nabla`, followed by the inverse of that replacement.
@@ -245,7 +247,7 @@ spectra over `Hℤ`, as in the proof of Theorem 5.12 in the paper (p. 41):
   clause of `main`, so `main` concerns the spectrum of the classical model. The second part of
   `namedObjects` constrains this isomorphism: it is compatible with the maps to `Hℤ`, the rank map
   `kuUnderlineToHZ p` of `ku_(p)` and the integral rank map `reedyZeroSectionIntegralRank` of the
-  classical model, so it is an identification of spectra over `Hℤ`, as in the paper (p. 41). It is
+  classical model, so it is an identification of spectra over `Hℤ`, as in the paper. It is
   not otherwise pinned down; that it is the natural comparison beyond this rests on its
   construction. `ku_(p)` also enters through its homotopy groups in `namedObjects`.
 * Clause 1 expresses that `J` lifts the classical `J : ℤ × BU_(p) → Pic^ev S_(p)`, rank by rank as

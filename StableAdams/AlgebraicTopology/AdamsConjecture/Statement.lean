@@ -129,9 +129,10 @@ def StableAdamsConjecture : Prop :=
 1. (Kitchloo, proof of Theorem 5.12) the map `rectifiedMayToEvenPicard p`, from the spectrum of the
    rectified May `Γ`-space of the `p`-local 2-sphere to `evenPicardSpectrum p`, is a stable weak
    equivalence, so the target of `stableJ` is the even Picard spectrum;
-2. (Kitchloo, proof of Theorem 5.12, p. 41) the source comparison `kuIsoCompactifiedBGL p` is an
-   identification over `Hℤ`: it carries the integral rank map `reedyZeroSectionIntegralRank` of the
-   spectrum of `Bex` to the map `kuUnderlineToHZ p` of `ku_(p)` to `Hℤ`;
+2. (Kitchloo, Section 1, Example 3.13 and proof of Theorem 5.12) the source comparison
+   `kuIsoCompactifiedBGL p` is an identification over `Hℤ`: it carries the integral rank map
+   `reedyZeroSectionIntegralRank` of the spectrum of `Bex` to the map `kuUnderlineToHZ p` of
+   `ku_(p)` to `Hℤ`;
 3. (Kitchloo, Remark 24) for every zigzag comparison `e`, `ψ^q` acts on `π_{2n}(ku_(p))` by `q^n` for
    every `n ≥ 0`. -/
 def NamedObjectsFor : Prop :=
