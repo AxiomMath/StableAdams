@@ -2,6 +2,7 @@ module
 
 public import StableAdams.AlgebraicTopology.GammaSpace.CoendMonad.EffectiveNormalForm
 public import StableAdams.AlgebraicTopology.GammaSpace.CoendMonad.BalancedProduct
+public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Shuffle
 import Mathlib.Tactic.Basify
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
@@ -185,13 +186,14 @@ lemma blockList_perm (k : Lists n p) (j : Fin n) (σ : Equiv.Perm (Fin (k.1 j)))
 /-- `H_𝐤 = ∏_j Σ_{k_j}`. -/
 abbrev Hk (k : Lists n p) : Type := ∀ j : Fin n, Equiv.Perm (Fin (k.1 j))
 
-/-- The block permutation `σ_h` of `𝐩`. -/
+/-- The block permutation `σ_h` of `𝐩`: the block sum `h_1 ⊕ ⋯ ⊕ h_n`. -/
 def blockPerm (k : Lists n p) (h : Hk k) : Equiv.Perm (Fin p) :=
-  ((bEq k).symm.trans (Equiv.sigmaCongrRight h)).trans (bEq k)
+  (finCongr k.2).permCongr (Equiv.Perm.blockSum k.1 h)
 
 lemma blockPerm_bEq (k : Lists n p) (h : Hk k) (s : Σ j : Fin n, Fin (k.1 j)) :
     blockPerm k h (bEq k s) = bEq k ⟨s.1, h s.1 s.2⟩ := by
-  simp [blockPerm, Equiv.sigmaCongrRight]
+  obtain ⟨j, a⟩ := s
+  simp [blockPerm, bEq, Equiv.permCongr_apply, Equiv.Perm.blockSum_apply]
 
 lemma blockPerm_mul (k : Lists n p) (h h' : Hk k) :
     blockPerm k (h * h') = blockPerm k h * blockPerm k h' := by

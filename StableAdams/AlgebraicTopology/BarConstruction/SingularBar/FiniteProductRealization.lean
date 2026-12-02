@@ -12,12 +12,10 @@ public import StableAdams.Tactic.Extensions
 @[expose] public section
 
 /-!
-# Block sums of permutations and the realized product comparison
+# The realized product comparison
 
 * `uniqueContinuousMap`: continuous maps into a one-point space are unique; the singular bar of the
   trivial group has exactly one simplex in every degree.
-* `blockPerm σ τ`: the block sum of two permutations, `σ ⊕ τ` on `Fin (m + n)` via
-  `finSumFinEquiv`.
 * `cgwhProductHomeo_snd`: the second coordinate of the CGWH comparison
   `cgwhProductHomeo : |K × M| ≃ₜ k(|K| × |M|)` is the realized second projection.
 -/
@@ -43,12 +41,6 @@ instance (Δ : SimplexCategoryᵒᵖ) : Unique ((singBar PUnit.{1}).obj Δ) :=
   have : Unique ((barCat PUnit.{1}).internalNerve.obj Δ) :=
     inferInstanceAs (Unique ((barCat PUnit.{1}).Level _))
   (TopCat.toSSetObjEquiv ((barCat PUnit.{1}).internalNerve.obj Δ) Δ).unique
-
-/-! ### Block sums of permutations -/
-
-/-- The block sum of two permutations: `σ ⊕ τ` on `Fin (m + n)` via `finSumFinEquiv`. -/
-abbrev blockPerm {m n : ℕ} (σ : Equiv.Perm (Fin m)) (τ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (m + n)) :=
-  finSumFinEquiv.permCongr (Equiv.sumCongr σ τ)
 
 /-! ### Realizations -/
 

@@ -149,10 +149,16 @@ lemma blockSwap_val {i j : ℕ} (k : Fin (i + j)) :
 
 lemma blockPerm_val {i j : ℕ} (σ : Equiv.Perm (Fin i)) (τ : Equiv.Perm (Fin j)) (k : Fin (i + j)) :
     (blockPerm σ τ k).val =
-      if h : k.val < i then (σ ⟨k, h⟩).val else i + (τ ⟨k - i, by omega⟩).val := by
-  refine Fin.addCases (fun r => ?_) (fun r => ?_) k
-  · rw [blockPerm_castAdd]; simp [r.isLt]
-  · rw [blockPerm_natAdd]; simp
+      if h : k.val < i then (σ ⟨k, h⟩).val else i + (τ ⟨k - i, by omega⟩).val :=
+  Equiv.Perm.val_blockSum₂ σ τ k
+
+/-- This block swap is the inverse of the symmetry `σ_{i,j}` (`Equiv.Perm.blockSwap`): it moves the
+first `j` positions behind the last `i`. -/
+lemma blockSwap_eq_inv (i j : ℕ) : blockSwap i j = (Equiv.Perm.blockSwap i j)⁻¹ := by
+  rw [eq_inv_iff_mul_eq_one]
+  refine Equiv.ext fun k => Fin.ext ?_
+  simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, Equiv.Perm.val_blockSwap, blockSwap_val]
+  split_ifs <;> omega
 
 /-- The hexagon for block swaps, as permutations. -/
 lemma blockSwap_hexagon (i j k : ℕ) :

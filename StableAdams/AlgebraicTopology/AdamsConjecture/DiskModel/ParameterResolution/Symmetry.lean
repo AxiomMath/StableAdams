@@ -18,8 +18,23 @@ noncomputable section
 
 namespace StableAdams.ArithmeticFractureSquare.Coherent
 
-/-- The flip permutation `Fin (i + j) → Fin (i + j)` exchanging the two blocks. -/
-def flipPerm (i j : ℕ) : Equiv.Perm (Fin (i + j)) := (finCongr (Nat.add_comm i j)).trans finAddFlip.symm
+/-- The flip permutation `Fin (i + j) → Fin (i + j)` exchanging the two blocks: the inverse of the
+block swap `σ_{i,j}`. -/
+abbrev flipPerm (i j : ℕ) : Equiv.Perm (Fin (i + j)) := (Equiv.Perm.blockSwap i j)⁻¹
+
+lemma flipPerm_eq (i j : ℕ) :
+    flipPerm i j = (finCongr (Nat.add_comm i j)).trans finAddFlip.symm := by
+  rw [flipPerm, inv_eq_iff_eq_inv, eq_inv_iff_mul_eq_one]
+  refine Equiv.ext fun k => ?_
+  obtain ⟨r, rfl⟩ : ∃ r, k = (finCongr (Nat.add_comm i j)).symm (finAddFlip r) :=
+    ⟨finAddFlip.symm (finCongr (Nat.add_comm i j) k), by simp⟩
+  simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, Equiv.trans_apply,
+    Equiv.apply_symm_apply, Equiv.symm_apply_apply]
+  apply Fin.ext
+  rw [Equiv.Perm.val_blockSwap]
+  induction r using Fin.addCases with
+  | left a => simp [finAddFlip_apply_castAdd, a.2, Nat.add_comm]
+  | right b => simp [finAddFlip_apply_natAdd]
 
 variable {D : GradedTopData} (A : ParAct D)
 

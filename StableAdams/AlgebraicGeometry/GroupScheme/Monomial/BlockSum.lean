@@ -2,6 +2,7 @@ module
 
 public import StableAdams.AlgebraicGeometry.GroupScheme.GeneralLinear.BlockSum
 public import StableAdams.AlgebraicGeometry.GroupScheme.Monomial.GroupLaw
+public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Shuffle
 import Mathlib.AlgebraicGeometry.Morphisms.WeaklyEtale
 import Mathlib.AlgebraicGeometry.Sites.Fpqc
 import Mathlib.CategoryTheory.ExtremalEpi
@@ -22,17 +23,20 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite MonoidalCat
 namespace StableAdams.AlgebraicPermutativeCategories
 variable {R : Type*} [CommRing R] {i j : ℕ}
 
-/-- Block concatenation of permutations. -/
+/-- Block concatenation of permutations: the block sum `σ ⊕ τ` (`blockPerm_eq`). -/
 def blockPerm (σ : Equiv.Perm (Fin i)) (τ : Equiv.Perm (Fin j)) : Equiv.Perm (Fin (i + j)) :=
-  finSumFinEquiv.permCongr (Equiv.Perm.sumCongr σ τ)
+  Equiv.Perm.blockSum₂ σ τ
+
+lemma blockPerm_eq (σ : Equiv.Perm (Fin i)) (τ : Equiv.Perm (Fin j)) :
+    blockPerm σ τ = Equiv.Perm.blockSum₂ σ τ := rfl
 
 @[simp] lemma blockPerm_castAdd (σ : Equiv.Perm (Fin i)) (τ : Equiv.Perm (Fin j)) (r : Fin i) :
-    blockPerm σ τ (Fin.castAdd j r) = Fin.castAdd j (σ r) := by
-  simp [blockPerm, Equiv.permCongr_apply]
+    blockPerm σ τ (Fin.castAdd j r) = Fin.castAdd j (σ r) :=
+  Equiv.Perm.blockSum₂_castAdd σ τ r
 
 @[simp] lemma blockPerm_natAdd (σ : Equiv.Perm (Fin i)) (τ : Equiv.Perm (Fin j)) (r : Fin j) :
-    blockPerm σ τ (Fin.natAdd i r) = Fin.natAdd i (τ r) := by
-  simp [blockPerm, Equiv.permCongr_apply]
+    blockPerm σ τ (Fin.natAdd i r) = Fin.natAdd i (τ r) :=
+  Equiv.Perm.blockSum₂_natAdd σ τ r
 
 lemma blockMat_monoMat (σ : Equiv.Perm (Fin i)) (τ : Equiv.Perm (Fin j)) (t : Fin i → R)
     (u : Fin j → R) :

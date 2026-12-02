@@ -1,6 +1,7 @@
 module
 
 public import StableAdams.AlgebraicTopology.AdamsConjecture.DiskModel.RadialFamily.Basic
+public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Shuffle
 import Std.Internal.Order.Automation
 import StableAdams.Tactic.Extensions
 
@@ -34,8 +35,8 @@ theorem permPar_mul (e f : Equiv.Perm (Fin n)) (s : Par n) : permPar (e * f) s =
 variable {a b : ℕ}
 
 /-- The block sum of permutations. -/
-def sumPerm (e : Equiv.Perm (Fin a)) (f : Equiv.Perm (Fin b)) : Equiv.Perm (Fin (a + b)) :=
-  finSumFinEquiv.permCongr (Equiv.sumCongr e f)
+abbrev sumPerm (e : Equiv.Perm (Fin a)) (f : Equiv.Perm (Fin b)) : Equiv.Perm (Fin (a + b)) :=
+  Equiv.Perm.blockSum₂ e f
 
 /-- **The flip of block-diagonal parameters.** -/
 theorem blockU_flip (s : Par a) (t : Par b) (j k : Fin (a + b)) :

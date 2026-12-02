@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Group.End
+public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Shuffle
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
@@ -18,7 +19,8 @@ input labels.
   by `finSigmaFinEquiv ⟨a, i⟩`, consecutively (`enum`).
 * `SetOperad.Str O`: a unital symmetric operad structure on a family `O : ℕ → Type u` (right
   `Σ_r`-actions, substitution `comp n x y : O (∑ a, n a)`, unit, associativity, two unit laws,
-  the two equivariance laws with the block permutations `blockPerm`, `blockSum`).
+  the two equivariance laws with the inflation `Equiv.Perm.inflate` and the block sum
+  `Equiv.Perm.blockSum`).
 * `permStr : SetOperad.Str (fun r => Equiv.Perm (Fin r))`: relabeling `x · τ = τ⁻¹ * x`
   (the list `(ofFn x).map τ⁻¹`), substitution replacing each letter `a` of the outer list by the
   ordered list of the inputs of block `a` (`toList_comp`).
@@ -84,9 +86,8 @@ lemma map_cast_finRange {a b : ℕ} (h : a = b) :
 
 /-- The arity identity for iterated substitution. -/
 lemma sum_sigma_fin {k : ℕ} (n : Fin k → ℕ) (m : Fin (∑ a, n a) → ℕ) :
-    ∑ c, m c = ∑ a, ∑ i : Fin (n a), m (finSigmaFinEquiv ⟨a, i⟩) := by
-  rw [← Fintype.sum_sigma (fun (x : Σ a, Fin (n a)) => m (finSigmaFinEquiv x))]
-  exact (Fintype.sum_equiv finSigmaFinEquiv _ _ (fun _ => rfl)).symm
+    ∑ c, m c = ∑ a, ∑ i : Fin (n a), m (finSigmaFinEquiv ⟨a, i⟩) :=
+  Perm.sum_pushSizes n m
 
 /-- **Reassociation of block labels.** -/
 theorem finSigmaFinEquiv_assoc {k : ℕ} (n : Fin k → ℕ) (m : Fin (∑ a, n a) → ℕ) (a : Fin k)
@@ -122,34 +123,6 @@ def castArity {O : ℕ → Type u} {r r' : ℕ} (h : r = r') (x : O r) : O r' :=
 
 @[simp] lemma castArity_rfl {O : ℕ → Type u} {r : ℕ} (x : O r) : castArity (O := O) rfl x = x := rfl
 
-/-- The arity identity `∑ a, n (σ⁻¹ a) = ∑ a, n a`. -/
-lemma sum_perm {k : ℕ} (σ : Perm (Fin k)) (n : Fin k → ℕ) : ∑ a, n (σ.symm a) = ∑ a, n a :=
-  Equiv.sum_comp σ.symm n
-
-/-- The block permutation `σ⟨n₀, …, n_{k-1}⟩` moving whole blocks according to `σ`; its inverse
-sends the label `i` of the `a`-th block for the sizes `n ∘ σ⁻¹` to the label `i` of the
-`σ⁻¹ a`-th block for the sizes `n` (`blockPerm_symm_apply`). -/
-def blockPerm {k : ℕ} (σ : Perm (Fin k)) (n : Fin k → ℕ) : Perm (Fin (∑ a, n a)) :=
-  ((finCongr (sum_perm σ n)).symm.trans (finSigmaFinEquiv.symm.trans
-    ((Equiv.sigmaCongrLeft (β := fun b => Fin (n b)) σ.symm).trans finSigmaFinEquiv))).symm
-
-lemma blockPerm_symm_apply {k : ℕ} (σ : Perm (Fin k)) (n : Fin k → ℕ) (a : Fin k)
-    (i : Fin (n (σ.symm a))) :
-    (blockPerm σ n).symm (Fin.cast (sum_perm σ n)
-        (finSigmaFinEquiv (⟨a, i⟩ : Σ a, Fin (n (σ.symm a))))) =
-      finSigmaFinEquiv (⟨σ.symm a, i⟩ : Σ b, Fin (n b)) := by
-  simp [blockPerm]
-
-/-- The block sum `τ₀ ⊕ ⋯ ⊕ τ_{k-1}` acting inside each block. -/
-def blockSum {k : ℕ} (n : Fin k → ℕ) (τ : ∀ a, Perm (Fin (n a))) : Perm (Fin (∑ a, n a)) :=
-  (finSigmaFinEquiv.symm.trans (Equiv.sigmaCongrRight τ)).trans finSigmaFinEquiv
-
-lemma blockSum_symm_apply {k : ℕ} (n : Fin k → ℕ) (τ : ∀ a, Perm (Fin (n a))) (a : Fin k)
-    (i : Fin (n a)) :
-    (blockSum n τ).symm (finSigmaFinEquiv (⟨a, i⟩ : Σ a, Fin (n a))) =
-      finSigmaFinEquiv (⟨a, (τ a).symm i⟩ : Σ a, Fin (n a)) := by
-  simp [blockSum, Equiv.sigmaCongrRight]
-
 /-- A unital symmetric operad structure on a family of types `O : ℕ → Type u`. -/
 structure Str (O : ℕ → Type u) where
   /-- The right action of `Σ_r` on `O r`. -/
@@ -173,11 +146,11 @@ structure Str (O : ℕ → Type u) where
   equivariance_outer : ∀ {k : ℕ} (n : Fin k → ℕ) (x : O k) (σ : Perm (Fin k))
     (y : ∀ a, O (n a)),
     comp n (act x σ) y =
-      act (castArity (sum_perm σ n) (comp (fun a => n (σ.symm a)) x (fun a => y (σ.symm a))))
-        (blockPerm σ n)
+      act (castArity (Perm.sum_comp_symm σ n)
+        (comp (fun a => n (σ.symm a)) x (fun a => y (σ.symm a)))) (σ.inflate n)
   equivariance_inner : ∀ {k : ℕ} (n : Fin k → ℕ) (x : O k) (y : ∀ a, O (n a))
     (τ : ∀ a, Perm (Fin (n a))),
-    comp n x (fun a => act (y a) (τ a)) = act (comp n x y) (blockSum n τ)
+    comp n x (fun a => act (y a) (τ a)) = act (comp n x y) (Perm.blockSum n τ)
 
 end SetOperad
 
@@ -286,14 +259,14 @@ def permStr : SetOperad.Str (fun r => Perm (Fin r)) where
     refine List.flatMap_congr fun a _ => ?_
     refine List.map_congr_left fun i _ => ?_
     simp only [Function.comp_apply, Equiv.Perm.inv_def]
-    rw [blockPerm_symm_apply]
+    rw [Perm.inflate_symm_apply]
   equivariance_inner n x y τ := by
     apply toList_injective
     simp only [toList_mul, toList_permComp, List.map_flatMap, List.map_map]
     refine List.flatMap_congr fun a _ => ?_
     refine List.map_congr_left fun i _ => ?_
     simp only [Function.comp_apply, Equiv.Perm.inv_def]
-    rw [blockSum_symm_apply]
+    rw [Perm.blockSum_symm_apply]
 
 end StableAdams.GammaSpaceHomotopyTheory.RelativeCategoryHammocks
 
