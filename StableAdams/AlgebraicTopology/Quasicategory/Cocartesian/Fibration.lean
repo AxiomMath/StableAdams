@@ -72,7 +72,7 @@ def vtx (n : ℕ) : NFin.{u} _⦋0⦌ := nerveEquiv.symm (pt n)
 /-- **The inert projection** `ρ^i : ⟨n⟩ → ⟨1⟩`, sending `i + 1` to `1` and everything else to the
 base point. -/
 def ρ {n : ℕ} (i : Fin n) : (⟨n⟩ : FinPt) ⟶ ⟨1⟩ :=
-  ⟨fun j => if j = i.succ then 1 else 0, by simp [Fin.ext_iff]⟩
+  GammaSpaceHomotopyTheory.FinPt.proj n i
 
 /-- The edge `ρ^i` of `N(Fin_*)`, as a map `Δ[1] → N(Fin_*)`. -/
 def ρEdge {n : ℕ} (i : Fin n) : (Δ[1] : SSet.{u}) ⟶ NFin.{u} :=

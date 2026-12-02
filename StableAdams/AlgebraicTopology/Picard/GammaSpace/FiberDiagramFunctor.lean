@@ -1,7 +1,7 @@
 module
 
 public import StableAdams.AlgebraicTopology.Quasicategory.Rectification.Adjunction
-public import StableAdams.AlgebraicTopology.GammaSpace.May.Category.SkeletonComparison
+public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Basic
 import StableAdams.AlgebraicTopology.ModelCategory.BousfieldFriedlander.GammaSpace.ModelStructure
 import StableAdams.Tactic.Extensions
 
@@ -22,6 +22,6 @@ attribute [local instance] StableAdams.SectionedFibrationClassification.BFGamma.
 def rawFunctor : Over CoCart.NFin.{u} ⥤ (StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ SSet.{u}) :=
   CommaRect.Lfun ⋙
     (whiskeringLeft StableAdams.GammaSpaceHomotopyTheory.FinPt CoCart.FinS.{u} SSet.{u}).obj
-      (finPtOfGamma ⋙ AsSmall.up)
+      AsSmall.up
 
 end StableAdams.PicardGammaSpace.PicardOverBase

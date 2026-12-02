@@ -29,10 +29,10 @@ open SSet StableAdams.SectionedFibrationClassification StableAdams.SectionedFibr
 /-! ### Maps of `Fin_*` -/
 
 /-- The zero map `⟨m⟩ → ⟨n⟩`. -/
-def zeroM (m n : ℕ) : (⟨m⟩ : FinPt) ⟶ ⟨n⟩ := ⟨fun _ => 0, rfl⟩
+def zeroM (m n : ℕ) : (⟨m⟩ : FinPt) ⟶ ⟨n⟩ := GammaSpaceHomotopyTheory.FinPt.zeroHom _ _
 
 lemma finPt_ext {m n : ℕ} {f g : (⟨m⟩ : FinPt) ⟶ ⟨n⟩} (h : ∀ j, f.1 j = g.1 j) : f = g :=
-  Subtype.ext (funext h)
+  GammaSpaceHomotopyTheory.FinPt.hom_ext h
 
 lemma zero_comp_zero : zeroM 1 0 ≫ zeroM 0 1 = zeroM 1 1 := rfl
 

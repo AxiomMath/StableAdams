@@ -1,7 +1,7 @@
 module
 
 public import StableAdams.AlgebraicTopology.Quasicategory.Cocartesian.Fibration
-public import StableAdams.AlgebraicTopology.GammaSpace.May.Category.SkeletonComparison
+public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Basic
 import StableAdams.AlgebraicTopology.ModelCategory.BousfieldFriedlander.GammaSpace.ModelStructure
 import StableAdams.Tactic.Extensions
 
@@ -22,7 +22,7 @@ open StableAdams.SectionedFibrationClassification StableAdams.GammaSpaceHomotopy
 attribute [local instance] StableAdams.SectionedFibrationClassification.BFGamma.bfModel
 
 def base : CoCart.FinS.{u} ⥤ StableAdams.GammaSpaceHomotopyTheory.FinPt :=
-  AsSmall.down ⋙ finPtToGamma
+  AsSmall.down
 
 variable {E : SSet.{u}} (p : E ⟶ CoCart.NFin.{u})
 

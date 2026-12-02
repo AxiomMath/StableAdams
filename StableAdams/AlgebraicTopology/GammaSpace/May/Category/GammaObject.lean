@@ -146,11 +146,17 @@ theorem mayContPermCat_zero_trivial : (mayContPermCat P (Fin 1) 0).IsTrivial := 
     g.src.ob_bot]
 
 variable (P) in
-/-- The functor `𝐧 ↦ 𝒜(𝐧)` on the skeleton of finite pointed sets. -/
-noncomputable def mayGammaFunctor : FinPt ⥤ ContPermCat.{u} where
+/-- **May's Γ-category**: the functor `𝐧 ↦ 𝒜(𝐧)` on the skeleton `FinPt` of finite pointed sets,
+with the reindexing functors `d^𝒜`. -/
+noncomputable def mayGammaOnGammaSkeleton : FinPt ⥤ ContPermCat.{u} where
   obj n := mayContPermCat P (Fin (n.n + 1)) 0
-  map f := mayReindex P f.1 0
+  map f := mayReindex P f.toFun 0
   map_id _ := mayReindex_id
-  map_comp f g := mayReindex_comp f.1 0 g.1 0 g.2
+  map_comp f g := mayReindex_comp f.toFun 0 g.toFun 0 g.map_zero
+
+variable (P) in
+/-- `𝒜(𝟎)` is trivial. -/
+theorem mayGammaOnGammaSkeleton_zero_trivial : ((mayGammaOnGammaSkeleton P).obj (GammaSpaceHomotopyTheory.FinPt.of 0)).IsTrivial :=
+  mayContPermCat_zero_trivial
 
 end StableAdams.SectionedFibrationClassification

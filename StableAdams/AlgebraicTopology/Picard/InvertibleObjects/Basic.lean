@@ -35,7 +35,7 @@ def IsInvertible (x : vertex p 1) : Prop :=
 
 def baseMap {m n : ℕ} (f : StableAdams.GammaSpaceHomotopyTheory.FinPt.of m ⟶ StableAdams.GammaSpaceHomotopyTheory.FinPt.of n) :
     CoCart.pt m ⟶ CoCart.pt n :=
-  AsSmall.up.map (StableAdams.SectionedFibrationClassification.finPtOfGamma.map f)
+  AsSmall.up.map f
 
 def act {m n : ℕ} (f : StableAdams.GammaSpaceHomotopyTheory.FinPt.of m ⟶ StableAdams.GammaSpaceHomotopyTheory.FinPt.of n) :
     (CommaRect.Eb p (CoCart.pt m) : SSet.{u}).π₀ →

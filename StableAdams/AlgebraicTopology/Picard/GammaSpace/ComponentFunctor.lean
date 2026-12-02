@@ -1,7 +1,7 @@
 module
 
 public import StableAdams.AlgebraicTopology.Quasicategory.Cocartesian.ComponentTransport
-public import StableAdams.AlgebraicTopology.GammaSpace.May.Category.SkeletonComparison
+public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Basic
 public import StableAdams.AlgebraicTopology.SimplicialSet.Realization.PiZero
 public import Mathlib.CategoryTheory.Monoidal.Mon
 import StableAdams.AlgebraicTopology.Quasicategory.FullSubcategory.CoreProduct
@@ -91,7 +91,7 @@ def fibreComponentsEquiv (n : ℕ) :
     (SSetW.isWeakEquivalence_of_isIso (fibreIso p n).hom).bijective_mapπ₀
 
 def functor : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ Type u :=
-  StableAdams.SectionedFibrationClassification.finPtOfGamma ⋙ (AsSmall.up : StableAdams.SectionedFibrationClassification.FinPt ⥤ CoCart.FinS.{u}) ⋙
+  (AsSmall.up : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ CoCart.FinS.{u}) ⋙
     ComponentTransport.functor (B := CoCart.FinS.{u}) p hp
 
 theorem inert_transport {n : ℕ} (T : CoCart.SegalTransport p n) (i : Fin n)

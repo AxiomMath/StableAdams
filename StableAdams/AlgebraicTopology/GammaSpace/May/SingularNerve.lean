@@ -1,7 +1,7 @@
 module
 
 public import StableAdams.AlgebraicTopology.GammaSpace.May.Functoriality
-public import StableAdams.AlgebraicTopology.GammaSpace.May.Category.SkeletonComparison
+public import StableAdams.AlgebraicTopology.GammaSpace.May.Category.GammaObject
 public import StableAdams.AlgebraicTopology.GammaSpace.Basic
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import StableAdams.AlgebraicTopology.BarConstruction.TwoSided.CGWH.SingularNerve

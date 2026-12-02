@@ -55,7 +55,7 @@ theorem edge_lifted {m : ℕ} (x : InvertibleComponents.vertex p m)
   subst b
   rcases c with ⟨⟨n⟩⟩
   let f : StableAdams.GammaSpaceHomotopyTheory.FinPt.of m ⟶ StableAdams.GammaSpaceHomotopyTheory.FinPt.of n :=
-    StableAdams.SectionedFibrationClassification.finPtToGamma.map (AsSmall.down.map g)
+    AsSmall.down.map g
   have hf : InvertibleComponents.baseMap f = g := rfl
   have heB : e ≫ p = SSet.yonedaEquiv.symm
       (show CoCart.NFin.{u} _⦋1⦌ from ComposableArrows.mk₁ (InvertibleComponents.baseMap f)) := by

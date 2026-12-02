@@ -1,6 +1,7 @@
 module
 
 public import StableAdams.CategoryTheory.Monoidal.Permutative.Continuous
+public import StableAdams.AlgebraicTopology.GammaSpace.FinitePointedSet.Basic
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Geometry.Convex.ConvexSpace.Defs
 
@@ -13,8 +14,8 @@ This file works with continuous permutative categories (`ContPermCat`), which om
 well-pointedness axioms of a topological permutative category: that the unit object is a
 nondegenerate basepoint and that the identity-arrow inclusion is a cofibration. Functors are
 continuous on objects and arrows and strictly preserve all structure. A Γ-object of continuous
-permutative categories is a functor from the skeleton of finite pointed sets whose value at `0`
-is trivial.
+permutative categories is a functor from the skeleton of finite pointed sets
+(`StableAdams.GammaSpaceHomotopyTheory.FinPt`) whose value at `0` is trivial.
 -/
 
 open CategoryTheory
@@ -86,14 +87,8 @@ instance : Category ContPermCat.{u} where
 /-- The trivial continuous permutative category: one object and one arrow. -/
 def ContPermCat.IsTrivial (P : ContPermCat.{u}) : Prop := Subsingleton P.Ob ∧ Subsingleton P.Mor
 
-/-- The skeleton of finite pointed sets: objects `n ↦ {0, …, n}`, pointed maps. -/
-structure FinPt where
-  /-- the number of non-basepoints -/
-  n : ℕ
-
-instance : Category FinPt where
-  Hom m n := {f : Fin (m.n + 1) → Fin (n.n + 1) // f 0 = 0}
-  id _ := ⟨id, rfl⟩
-  comp f g := ⟨g.1 ∘ f.1, by simp [f.2, g.2]⟩
+/-! The skeleton of finite pointed sets `FinPt` (objects `n ↦ {0, …, n}`, pointed maps) is
+`StableAdams.GammaSpaceHomotopyTheory.FinPt`, also available under this namespace. -/
+export StableAdams.GammaSpaceHomotopyTheory (FinPt)
 
 end StableAdams.SectionedFibrationClassification

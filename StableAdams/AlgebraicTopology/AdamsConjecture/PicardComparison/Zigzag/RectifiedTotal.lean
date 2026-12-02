@@ -81,7 +81,7 @@ section
 
 variable (A : GammaSpace.{u})
 
-private abbrev baseIn : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ CoCart.FinS.{u} := finPtOfGamma ⋙ AsSmall.up
+private abbrev baseIn : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ CoCart.FinS.{u} := AsSmall.up
 
 abbrev rectifiedTotalDiagram : CoCart.FinS.{u} ⥤ SSet.{u} :=
   PicardOverBase.base ⋙ underlying A
