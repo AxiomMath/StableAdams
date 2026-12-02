@@ -10,16 +10,26 @@ import Mathlib.Tactic.Lemma
 @[expose] public section
 
 /-!
-# Inflation and block sums of permutations
+# Shuffles of pointed maps, inflation and block sums
 
-Block permutations of `Fin (∑ a, n a)`, whose `a`-th block is the interval of `finSigmaFinEquiv ⟨a, ·⟩`:
+The combinatorics of May's construction of a Γ-space from a permutative category, in the matrix
+form of *May's construction in matrix form*. A pointed map `d : m → n` is a function
+`Fin (m + 1) → Fin (n + 1)` (basepoint `0`); a permutation of `Fin k` sends an element to its
+position, and permutations compose as functions (`σ * τ = σ ∘ τ`), so a diagrammatic matrix product
+`P · P'` is `P' * P`.
 
-* `Equiv.Perm.inflate Q n`: the permutation of blocks `Q` inflated to whole blocks of sizes `n`,
-  sending the `i`-th element of block `a` to the `i`-th element of block `Q a`;
-* `Equiv.Perm.blockSum n τ`: the block sum `τ₀ ⊕ ⋯ ⊕ τ_{k-1}`, acting inside each block, and its
-  two-block case `Equiv.Perm.blockSum₂`.
-
-Permutations act on positions and are composed as functions (`σ * τ = σ ∘ τ`).
+* `Equiv.Perm.inflate Q n`: the permutation `Q` of `k` blocks inflated to whole blocks of sizes `n`
+  (`Q^[n]`), sending the `i`-th element of block `a` to the `i`-th element of block `Q a`;
+  `Equiv.Perm.inflate_inflate`: `(Q^[n])^[I] = Q^[n(I)]`.
+* `Equiv.Perm.blockSum n τ`: the block sum `τ₀ ⊕ ⋯ ⊕ τ_{k-1}` (and `blockSum₂` for two blocks).
+* `Equiv.Perm.blockSwap i j`: the symmetry `σ_{i,j}`, with `σ_{i,j} σ_{j,i} = 1` and the hexagon.
+* `FinPt.shuffle d`: the shuffle of a pointed map, listing `d⁻¹(1), …, d⁻¹(n), d⁻¹(0) ∖ 0`, each
+  fibre increasing; it is the unique such permutation (`FinPt.eq_shuffle_iff`).
+* `FinPt.fibreSort d S`: the permutation `σ_d(S)` of Lemma 3.8, the shuffle of `ρ_S ∘ d` restricted
+  to `d^*S`; `FinPt.fibreSort_comp` is the cocycle identity
+  `σ_{c∘d}(S) = (⊕_{s ∈ S ∖ 0} σ_d(c^*{0, s}))⁻¹ * σ_c(S)^[d] * σ_d(c^*S)`.
+* `rigidImage d b₀ I U`: the graded rigid image `d_I(U)` of Definition 3.9, and Lemma 3.10,
+  `(c ∘ d)_I = c_{d(I)} ∘ d_I` (`rigidImage_comp`).
 -/
 
 open Finset
@@ -226,6 +236,54 @@ abbrev blockSum₂ {i j : ℕ} (σ : Perm (Fin i)) (τ : Perm (Fin j)) : Perm (F
 @[simp] lemma blockSum₂_natAdd {i j : ℕ} (σ : Perm (Fin i)) (τ : Perm (Fin j)) (r : Fin j) :
     blockSum₂ σ τ (Fin.natAdd i r) = Fin.natAdd i (τ r) := by
   simp [Equiv.permCongr_apply]
+
+
+lemma val_finSumFinEquiv_sumMap {i j i' j' : ℕ} (f : Fin i → Fin i') (g : Fin j → Fin j')
+    (x : Fin (i + j)) :
+    (finSumFinEquiv (Sum.map f g (finSumFinEquiv.symm x)) : ℕ) =
+      if h : (x : ℕ) < i then (f ⟨x, h⟩ : ℕ) else i' + g ⟨x - i, by omega⟩ := by
+  induction x using Fin.addCases with
+  | left a => simp [a.2]
+  | right b => simp
+
+lemma val_blockSum₂ {i j : ℕ} (σ : Perm (Fin i)) (τ : Perm (Fin j)) (x : Fin (i + j)) :
+    (blockSum₂ σ τ x : ℕ) =
+      if h : (x : ℕ) < i then (σ ⟨x, h⟩ : ℕ) else i + τ ⟨x - i, by omega⟩ :=
+  val_finSumFinEquiv_sumMap σ τ x
+
+/-! ### The block swap -/
+
+/-- The **block swap** `σ_{i,j}` of `Fin (i + j)`: the first block (of size `i`) moves behind the
+second (of size `j`); its matrix, with rows indexed by the source, is `[[0, I_i], [I_j, 0]]`. -/
+def blockSwap (i j : ℕ) : Perm (Fin (i + j)) :=
+  finAddFlip.trans (finCongr (Nat.add_comm j i))
+
+lemma val_blockSwap (i j : ℕ) (x : Fin (i + j)) :
+    (blockSwap i j x : ℕ) = if (x : ℕ) < i then x + j else x - i := by
+  induction x using Fin.addCases with
+  | left a => simp [blockSwap, a.2, Nat.add_comm]
+  | right b => simp [blockSwap]
+
+/-- The block swap is an involution up to the order of the blocks: `σ_{i,j} σ_{j,i} = 1` in the
+diagrammatic order. -/
+theorem blockSwap_mul_blockSwap (i j : ℕ) :
+    (finCongr (Nat.add_comm j i)).permCongr (blockSwap j i) * blockSwap i j = 1 := by
+  refine Equiv.ext fun x => Fin.ext ?_
+  simp only [Perm.mul_apply, Equiv.permCongr_apply, finCongr_apply, finCongr_symm, Fin.val_cast,
+    val_blockSwap, Perm.one_apply]
+  split_ifs <;> omega
+
+/-- **The hexagon** for block swaps: `σ_{i+j,k} = (I_i ⊕ σ_{j,k})(σ_{i,k} ⊕ I_j)` in the
+diagrammatic order. -/
+theorem blockSwap_add_left (i j k : ℕ) :
+    blockSwap (i + j) k =
+      (finCongr (by omega)).permCongr (blockSum₂ (blockSwap i k) (1 : Perm (Fin j))) *
+        (finCongr (Nat.add_assoc i j k).symm).permCongr
+          (blockSum₂ (1 : Perm (Fin i)) (blockSwap j k)) := by
+  refine Equiv.ext fun x => Fin.ext ?_
+  simp only [Perm.mul_apply, Equiv.permCongr_apply, finCongr_apply, finCongr_symm, Fin.val_cast,
+    val_blockSwap, Equiv.sumCongr_apply, val_finSumFinEquiv_sumMap, Perm.coe_one, id_eq]
+  split_ifs <;> omega
 
 end Equiv.Perm
 
@@ -801,3 +859,104 @@ theorem fibreSort_comp (d : Fin (m + 1) → Fin (n + 1)) {c : Fin (n + 1) → Fi
 end Cocycle
 
 end StableAdams.GammaSpaceHomotopyTheory.FinPt
+
+/-! ### The graded rigid image -/
+
+namespace StableAdams.GammaSpaceHomotopyTheory
+
+section RigidImage
+
+variable {A B C : Type*} [Fintype A] [DecidableEq A] [DecidableEq B] [DecidableEq C]
+
+/-- The graded rigid image `d_I(U) = {b₀} ∪ {b ∈ d(U) : b ≠ b₀, d⁻¹(b) ⊆ U ∪ I₀}` of Definition 3.9,
+`I₀` the zero set of the grade `I`. -/
+def rigidImage (d : A → B) (b₀ : B) (I : A → ℕ) (U : Finset A) : Finset B :=
+  insert b₀ ((U.image d).filter fun b => b ≠ b₀ ∧ ∀ a, d a = b → a ∈ U ∨ I a = 0)
+
+variable {d : A → B} {b₀ : B} {I : A → ℕ} {U V : Finset A}
+
+lemma mem_rigidImage {b : B} :
+    b ∈ rigidImage d b₀ I U ↔
+      b = b₀ ∨ (b ≠ b₀ ∧ (∃ a ∈ U, d a = b) ∧ ∀ a, d a = b → a ∈ U ∨ I a = 0) := by
+  simp only [rigidImage, mem_insert, mem_filter, mem_image]
+  tauto
+
+lemma base_mem_rigidImage : b₀ ∈ rigidImage d b₀ I U := mem_insert_self _ _
+
+lemma rigidImage_mono (h : U ⊆ V) : rigidImage d b₀ I U ⊆ rigidImage d b₀ I V := by
+  intro b hb
+  rw [mem_rigidImage] at hb ⊢
+  rcases hb with hb | ⟨hb, ⟨a, ha, rfl⟩, hall⟩
+  · exact Or.inl hb
+  · exact Or.inr ⟨hb, ⟨a, h ha, rfl⟩, fun a' ha' => (hall a' ha').imp_left (@h a')⟩
+
+variable {a₀ : A}
+
+lemma rigidImage_base (hd : d a₀ = b₀) : rigidImage d b₀ I {a₀} = {b₀} := by
+  ext b
+  rw [mem_rigidImage, mem_singleton]
+  constructor
+  · rintro (h | ⟨hb, ⟨a, ha, rfl⟩, -⟩)
+    · exact h
+    · rw [mem_singleton] at ha; subst ha; exact absurd hd hb
+  · exact Or.inl
+
+lemma rigidImage_id (hU : a₀ ∈ U) : rigidImage id a₀ I U = U := by
+  ext b
+  rw [mem_rigidImage]
+  constructor
+  · rintro (rfl | ⟨-, ⟨a, ha, rfl⟩, -⟩)
+    · exact hU
+    · exact ha
+  · intro hb
+    by_cases hb0 : b = a₀
+    · exact Or.inl hb0
+    · exact Or.inr ⟨hb0, ⟨b, hb, rfl⟩, fun a ha => Or.inl (by rw [← ha] at hb; exact hb)⟩
+
+/-- **Lemma 3.10, strict composition**: `(c ∘ d)_I = c_J ∘ d_I` for any grade `J` on `B` whose
+zero set away from `b₀` is `J₀ = {b : d⁻¹(b) ⊆ I₀}`, e.g. `J = d(I)` (`rigidImage_comp`); only `c`
+must be pointed. -/
+lemma rigidImage_comp_of_zero_iff [Fintype B] {c₀ : C} (c : B → C) (hc : c b₀ = c₀) (J : B → ℕ)
+    (hJ : ∀ b, b ≠ b₀ → (J b = 0 ↔ ∀ a, d a = b → I a = 0)) (U : Finset A) :
+    rigidImage (c ∘ d) c₀ I U = rigidImage c c₀ J (rigidImage d b₀ I U) := by
+  ext u
+  rw [mem_rigidImage, mem_rigidImage]
+  by_cases hu : u = c₀
+  · simp [hu]
+  simp only [hu, false_or, ne_eq, not_false_eq_true, true_and, Function.comp_apply]
+  constructor
+  · -- `(⊆)`: some `t ∈ U` has `c (d t) = u`, and every `t'` over `u` lies in `U ∪ I₀`
+    rintro ⟨⟨t, htU, rfl⟩, hall⟩
+    have hd : ∀ s, c s = c (d t) → s ≠ b₀ := fun s hs h => hu (by rw [← hs, h, hc])
+    refine ⟨⟨d t, mem_rigidImage.2 (Or.inr ⟨hd _ rfl, ⟨t, htU, rfl⟩,
+      fun t' ht' => hall t' (by rw [ht'])⟩), rfl⟩, fun s hs => ?_⟩
+    by_cases hex : ∃ t' ∈ U, d t' = s
+    · exact Or.inl (mem_rigidImage.2 (Or.inr ⟨hd s hs, hex,
+        fun t' ht' => hall t' (by rw [ht', hs])⟩))
+    · refine Or.inr ((hJ s (hd s hs)).2 fun t' ht' => ?_)
+      exact (hall t' (by rw [ht', hs])).resolve_left fun h => hex ⟨t', h, ht'⟩
+  · -- `(⊇)`: some `s ∈ d_I(U)` has `c s = u`; a `t'` over `u` lies over `d_I(U)` or over `J₀`
+    rintro ⟨⟨s, hs, rfl⟩, hall⟩
+    have hs0 : s ≠ b₀ := by rintro rfl; exact hu hc
+    obtain ⟨t, htU, rfl⟩ := ((mem_rigidImage.1 hs).resolve_left hs0).2.1
+    refine ⟨⟨t, htU, rfl⟩, fun t' ht' => ?_⟩
+    have hd' : d t' ≠ b₀ := fun h => hu (by rw [← ht', h, hc])
+    rcases hall (d t') ht' with h | h
+    · exact ((mem_rigidImage.1 h).resolve_left hd').2.2 t' rfl
+    · exact Or.inr ((hJ _ hd').1 h t' rfl)
+
+/-- The pushed-forward grade `d(I)`, `d(I)_b = ∑_{d a = b} I a` (Example 2.2). -/
+def gradePush (d : A → B) (I : A → ℕ) (b : B) : ℕ := ∑ a ∈ univ.filter (fun a => d a = b), I a
+
+lemma gradePush_eq_zero_iff {b : B} : gradePush d I b = 0 ↔ ∀ a, d a = b → I a = 0 := by
+  rw [gradePush, sum_eq_zero_iff]
+  simp
+
+/-- **Lemma 3.10**: `(c ∘ d)_I = c_{d(I)} ∘ d_I`. -/
+lemma rigidImage_comp [Fintype B] {c₀ : C} (c : B → C) (hc : c b₀ = c₀) (U : Finset A) :
+    rigidImage (c ∘ d) c₀ I U = rigidImage c c₀ (gradePush d I) (rigidImage d b₀ I U) :=
+  rigidImage_comp_of_zero_iff c hc (gradePush d I) (fun _ _ => gradePush_eq_zero_iff) U
+
+end RigidImage
+
+end StableAdams.GammaSpaceHomotopyTheory
