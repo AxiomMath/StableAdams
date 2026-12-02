@@ -35,7 +35,8 @@ variable {E : SSet.{u}} (p : E ⟶ CoCart.NFin.{u}) (hp : leftFibrations p)
   (hm : CoCart.IsSymMonPresentation p)
 
 def diagram : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ SSet.{u} :=
-  (AsSmall.up : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ CoCart.FinS.{u}) ⋙ CommaRect.LBFunctor p
+  (AsSmall.up : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ CoCart.FinS.{u}) ⋙
+    CommaRect.LBFunctor p
 
 include hm in
 theorem fibre_zero_contr :

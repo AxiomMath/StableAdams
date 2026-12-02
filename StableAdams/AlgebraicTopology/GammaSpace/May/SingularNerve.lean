@@ -18,16 +18,24 @@ assumption) the forward May construction `mayGammaOnGammaSkeleton 𝒜 : FinPt �
 
 * `ptSing C c₀`: the singular nerve `B_sing C` pointed at the constant simplices of `c₀`, a pointed simplicial set;
   `ptSingMap Φ h`: the pointed map induced by a continuous internal functor preserving the chosen objects;
-  **`ptSingFunctor : PtContArrowCat ⥤ PtSSet`**: the two together, a functor on continuous internal categories
+  **`ptSingFunctor : PtContArrowCat ⥤ PtSSet`**: the two together, a functor on continuous internal
+  categories
   with a chosen object, and `unitPtSingFunctor : ContPermCat ⥤ PtSSet`, pointed at the unit object;
-* **`maySingGamma 𝒜 : StableAdams.GammaSpaceHomotopyTheory.GammaSpace.{u}`**: `𝐧 ↦ B_sing 𝒜(𝐧)` pointed at the unit object,
+* **`maySingGamma 𝒜 : StableAdams.GammaSpaceHomotopyTheory.GammaSpace.{u}`**: `𝐧 ↦ B_sing 𝒜(𝐧)`
+  pointed at the unit object,
   the maps `B_sing(d^𝒜)` of the reindexing functors; its functor is the composite
-  `maySingFunctor 𝒜 = mayGammaOnGammaSkeleton 𝒜 ⋙ unitPtSingFunctor` of the Γ-category and the pointed singular
-  nerve (`maySingFunctor_eq`, by definition); reduced since `𝒜(𝟎)` is trivial (`maySingGamma_reduced`);
-* `mayGammaMap F : mayGammaOnGammaSkeleton 𝒜 ⟶ mayGammaOnGammaSkeleton 𝒜'`: functoriality of the Γ-category in
-  strict continuous permutative functors `F : 𝒜 → 𝒜'` (componentwise May functoriality `mayMap`), and
-  `maySingGammaMap F`, its whiskering by the pointed singular nerve; `mayGammaMap_id`, `mayGammaMap_comp`,
-  `maySingGammaMap_id`, `maySingGammaMap_comp`, and the functors `mayGammaCat`, `maySingGammaFunctor`;
+  `maySingFunctor 𝒜 = mayGammaOnGammaSkeleton 𝒜 ⋙ unitPtSingFunctor` of the Γ-category and the
+  pointed singular
+  nerve (`maySingFunctor_eq`, by definition); reduced since `𝒜(𝟎)` is trivial
+  (`maySingGamma_reduced`);
+* `mayGammaMap F : mayGammaOnGammaSkeleton 𝒜 ⟶ mayGammaOnGammaSkeleton 𝒜'`: functoriality of the
+  Γ-category in
+  strict continuous permutative functors `F : 𝒜 → 𝒜'` (componentwise May functoriality `mayMap`),
+  and
+  `maySingGammaMap F`, its whiskering by the pointed singular nerve; `mayGammaMap_id`,
+  `mayGammaMap_comp`,
+  `maySingGammaMap_id`, `maySingGammaMap_comp`, and the functors `mayGammaCat`,
+  `maySingGammaFunctor`;
 * zero and one: `𝒜(𝟎)` is trivial (`mayContPermCat_zero_trivial`); `oneSingIso : B_sing 𝒜(𝟏) ≅ B_sing 𝒜`
   (from the strict isomorphism `𝒜(𝟏) ≅ 𝒜`);
 * the Segal map: `reindex_proj_eps` — the composite of `d^𝒜` for `d = pᵢ` with `ε : 𝒜(𝟏) → 𝒜` is the singleton
@@ -148,7 +156,8 @@ instance : Category PtContArrowCat.{u} where
   comp_id _ := rfl
   assoc _ _ _ := rfl
 
-@[simp] theorem id_functor (A : PtContArrowCat.{u}) : (𝟙 A : Hom A A).functor = ContArrowFunctor.id A.cat :=
+@[simp] theorem id_functor (A : PtContArrowCat.{u}) :
+    (𝟙 A : Hom A A).functor = ContArrowFunctor.id A.cat :=
   rfl
 
 @[simp] theorem comp_functor {A B C : PtContArrowCat.{u}} (F : A ⟶ B) (G : B ⟶ C) :
@@ -156,7 +165,8 @@ instance : Category PtContArrowCat.{u} where
 
 end PtContArrowCat
 
-/-- **The pointed singular nerve as a functor** on continuous internal categories with a chosen object:
+/-- **The pointed singular nerve as a functor** on continuous internal categories with a chosen
+object:
 `(C, c₀) ↦ (B_sing C, c₀)` and `Φ ↦ B_sing Φ`. -/
 def ptSingFunctor : PtContArrowCat.{u} ⥤ PtSSet.{u} where
   obj A := ptSing A.cat A.pt
@@ -164,7 +174,8 @@ def ptSingFunctor : PtContArrowCat.{u} ⥤ PtSSet.{u} where
   map_id _ := ptSingMap_id
   map_comp F G := ptSingMap_comp F.functor G.functor F.map_pt G.map_pt
 
-@[simp] theorem ptSingFunctor_obj (A : PtContArrowCat.{u}) : ptSingFunctor.obj A = ptSing A.cat A.pt := rfl
+@[simp] theorem ptSingFunctor_obj (A : PtContArrowCat.{u}) :
+    ptSingFunctor.obj A = ptSing A.cat A.pt := rfl
 
 @[simp] theorem ptSingFunctor_map {A B : PtContArrowCat.{u}} (F : A ⟶ B) :
     ptSingFunctor.map F = ptSingMap F.functor F.map_pt := rfl
@@ -197,8 +208,10 @@ def ContPermCat.toPtContArrowCat : ContPermCat.{u} ⥤ PtContArrowCat.{u} where
   obj P := ⟨P.toContArrowCat, P.unit⟩
   map F := ⟨arrowOf F, F.obMap_unit⟩
 
-/-- **The nerve step**: the singular nerve of a continuous permutative category, pointed at its unit object. -/
-abbrev unitPtSingFunctor : ContPermCat.{u} ⥤ PtSSet.{u} := ContPermCat.toPtContArrowCat ⋙ ptSingFunctor
+/-- **The nerve step**: the singular nerve of a continuous permutative category, pointed at its
+unit object. -/
+abbrev unitPtSingFunctor : ContPermCat.{u} ⥤ PtSSet.{u} :=
+  ContPermCat.toPtContArrowCat ⋙ ptSingFunctor
 
 theorem unitPtSingFunctor_map_comp {P Q R : ContPermCat.{u}} (F : P ⟶ Q) (G : Q ⟶ R) :
     unitPtSingFunctor.map (F ≫ G) = unitPtSingFunctor.map F ≫ unitPtSingFunctor.map G :=
@@ -225,22 +238,26 @@ def maySingFunctor : StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ PtSSet.{u} :
 
 /-- The singular-nerve Γ-object is the composite of the two steps. -/
 theorem maySingFunctor_eq :
-    maySingFunctor P = mayGammaOnGammaSkeleton P ⋙ ContPermCat.toPtContArrowCat ⋙ ptSingFunctor := rfl
+    maySingFunctor P =
+      mayGammaOnGammaSkeleton P ⋙ ContPermCat.toPtContArrowCat ⋙ ptSingFunctor := rfl
 
 theorem maySingFunctor_obj (n : StableAdams.GammaSpaceHomotopyTheory.FinPt) :
     (maySingFunctor P).obj n = ptSing (mayAt P n).toContArrowCat (unitAt P n) := rfl
 
 theorem maySingFunctor_map {m n : StableAdams.GammaSpaceHomotopyTheory.FinPt} (f : m ⟶ n) :
-    (maySingFunctor P).map f = ptSingMap (arrowOf ((mayGammaOnGammaSkeleton P).map f)) (reindex_unit P f) := rfl
+    (maySingFunctor P).map f =
+      ptSingMap (arrowOf ((mayGammaOnGammaSkeleton P).map f)) (reindex_unit P f) := rfl
 
-theorem maySingFunctor_map_comp {m n k : StableAdams.GammaSpaceHomotopyTheory.FinPt} (f : m ⟶ n) (g : n ⟶ k) :
+theorem maySingFunctor_map_comp {m n k : StableAdams.GammaSpaceHomotopyTheory.FinPt} (f : m ⟶ n)
+    (g : n ⟶ k) :
     (maySingFunctor P).map (f ≫ g) = (maySingFunctor P).map f ≫ (maySingFunctor P).map g :=
   (maySingFunctor P).map_comp f g
 
 /-- `B_sing 𝒜(𝟎)` is the point. -/
 theorem maySingGamma_reduced : IsReduced (maySingFunctor P) := fun K => by
   have h := mayGammaOnGammaSkeleton_zero_trivial P
-  exact @subsingleton_singNerve (mayAt P (StableAdams.GammaSpaceHomotopyTheory.FinPt.of 0)).toContArrowCat
+  exact @subsingleton_singNerve
+    (mayAt P (StableAdams.GammaSpaceHomotopyTheory.FinPt.of 0)).toContArrowCat
     h.1 h.2 K
 
 /-- **The singular-nerve Γ-space of the forward May construction.** -/
@@ -265,13 +282,16 @@ theorem mayMapAt_unit (F : ContPermFunctor P Q) (n : StableAdams.GammaSpaceHomot
     (arrowOf (mayMapAt F n)).obMap (unitAt P n) = unitAt Q n :=
   F.pushObj_unit (A := Fin (n.n + 1)) (a₀ := 0)
 
-/-- **May functoriality of the Γ-category**: the componentwise pushforwards `F.mayMap` form a natural
+/-- **May functoriality of the Γ-category**: the componentwise pushforwards `F.mayMap` form a
+natural
 transformation `𝒜(-) ⟶ 𝒜'(-)` of Γ-objects of continuous permutative categories. -/
-def mayGammaMap (F : ContPermFunctor P Q) : mayGammaOnGammaSkeleton P ⟶ mayGammaOnGammaSkeleton Q where
+def mayGammaMap (F : ContPermFunctor P Q) :
+    mayGammaOnGammaSkeleton P ⟶ mayGammaOnGammaSkeleton Q where
   app n := mayMapAt F n
   naturality _ _ f := (F.mayMap_reindex _ 0 f.toFun 0).symm
 
-@[simp] theorem mayGammaMap_app (F : ContPermFunctor P Q) (n : StableAdams.GammaSpaceHomotopyTheory.FinPt) :
+@[simp] theorem mayGammaMap_app (F : ContPermFunctor P Q)
+    (n : StableAdams.GammaSpaceHomotopyTheory.FinPt) :
     (mayGammaMap F).app n = mayMapAt F n := rfl
 
 theorem mayGammaMap_id : mayGammaMap (ContPermFunctor.id P) = 𝟙 (mayGammaOnGammaSkeleton P) :=
@@ -281,7 +301,8 @@ theorem mayGammaMap_comp (F : ContPermFunctor P Q) (G : ContPermFunctor Q R) :
     mayGammaMap (F.comp G) = mayGammaMap F ≫ mayGammaMap G :=
   NatTrans.ext (funext fun n => ContPermFunctor.mayMap_comp F G (A := Fin (n.n + 1)) (a₀ := 0))
 
-/-- **May functoriality of the singular-nerve Γ-space**: `B_sing 𝒜(𝐧) → B_sing 𝒜'(𝐧)` induced by `F`,
+/-- **May functoriality of the singular-nerve Γ-space**: `B_sing 𝒜(𝐧) → B_sing 𝒜'(𝐧)` induced by
+`F`,
 natural in `𝐧`; the Γ-category map `mayGammaMap F` whiskered by the pointed singular nerve. -/
 def maySingGammaMap (F : ContPermFunctor P Q) : maySingGamma P ⟶ maySingGamma Q where
   hom := Functor.whiskerRight (mayGammaMap F) unitPtSingFunctor
@@ -289,7 +310,8 @@ def maySingGammaMap (F : ContPermFunctor P Q) : maySingGamma P ⟶ maySingGamma 
 theorem maySingGammaMap_hom (F : ContPermFunctor P Q) :
     (maySingGammaMap F).hom = Functor.whiskerRight (mayGammaMap F) unitPtSingFunctor := rfl
 
-theorem maySingGammaMap_hom_app (F : ContPermFunctor P Q) (n : StableAdams.GammaSpaceHomotopyTheory.FinPt) :
+theorem maySingGammaMap_hom_app (F : ContPermFunctor P Q)
+    (n : StableAdams.GammaSpaceHomotopyTheory.FinPt) :
     (maySingGammaMap F).hom.app n = ptSingMap (arrowOf (mayMapAt F n)) (mayMapAt_unit F n) := rfl
 
 theorem maySingGammaMap_app (F : ContPermFunctor P Q) (n : StableAdams.GammaSpaceHomotopyTheory.FinPt) (K : SimplexCategoryᵒᵖ)
@@ -309,7 +331,8 @@ theorem maySingGammaMap_comp (F : ContPermFunctor P Q) (G : ContPermFunctor Q R)
 
 /-- **Step 1 as a functor of `P`**: `P ↦ 𝒜(-)`, the Γ-category of May's construction, with
 `F ↦ mayGammaMap F`. -/
-def mayGammaCat : ContPermCat.{u} ⥤ (StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ ContPermCat.{u}) where
+def mayGammaCat :
+    ContPermCat.{u} ⥤ (StableAdams.GammaSpaceHomotopyTheory.FinPt ⥤ ContPermCat.{u}) where
   obj := mayGammaOnGammaSkeleton
   map F := mayGammaMap F
   map_id P := mayGammaMap_id (P := P)

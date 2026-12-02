@@ -37,7 +37,8 @@ variable {A : Type} [CommGroup A] {i j : ℕ}
 
 /-- **The model block sum** `N_i × N_j → N_{i+j}`: monomial matrices `(σ, a ∘ σ) ⊕ (τ, b ∘ τ) = (σ ⊕ τ, (a ∘ σ) ++ (b ∘ τ))`. -/
 def blockN (x : Normalizer i A) (y : Normalizer j A) : Normalizer (i + j) A :=
-  ⟨Fin.append (x.left ∘ x.right) (y.left ∘ y.right) ∘ (Equiv.Perm.blockSum₂ x.right y.right).symm, Equiv.Perm.blockSum₂ x.right y.right⟩
+  ⟨Fin.append (x.left ∘ x.right) (y.left ∘ y.right) ∘ (Equiv.Perm.blockSum₂ x.right y.right).symm,
+    Equiv.Perm.blockSum₂ x.right y.right⟩
 
 lemma blockN_left_comp (x : Normalizer i A) (y : Normalizer j A) :
     (blockN x y).left ∘ (blockN x y).right = Fin.append (x.left ∘ x.right) (y.left ∘ y.right) := by

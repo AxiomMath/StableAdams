@@ -156,7 +156,8 @@ noncomputable def mayGammaOnGammaSkeleton : FinPt ⥤ ContPermCat.{u} where
 
 variable (P) in
 /-- `𝒜(𝟎)` is trivial. -/
-theorem mayGammaOnGammaSkeleton_zero_trivial : ((mayGammaOnGammaSkeleton P).obj (GammaSpaceHomotopyTheory.FinPt.of 0)).IsTrivial :=
+theorem mayGammaOnGammaSkeleton_zero_trivial :
+    ((mayGammaOnGammaSkeleton P).obj (GammaSpaceHomotopyTheory.FinPt.of 0)).IsTrivial :=
   mayContPermCat_zero_trivial
 
 end StableAdams.SectionedFibrationClassification

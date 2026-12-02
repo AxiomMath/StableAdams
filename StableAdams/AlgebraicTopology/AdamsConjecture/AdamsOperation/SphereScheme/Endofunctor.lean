@@ -73,8 +73,10 @@ lemma permPtN_NPow {n : ℕ} (k : ℕ) (π : Equiv.Perm (Fin n)) : NModel.permPt
 
 lemma tGN_comp_gen {i j : ℕ} (σ : Equiv.Perm (Fin i)) (τ : Equiv.Perm (Fin j)) (t : T ⟶ TorOver B i)
     (u : T ⟶ TorOver B j) :
-    lift (t ≫ NιOver σ) (u ≫ NιOver τ) ≫ NModel.tGN B i j = (lift t u ≫ torConcat) ≫ NιOver (Equiv.Perm.blockSum₂ σ τ) := by
-  change lift (t ≫ NιOver σ) (u ≫ NιOver τ) ≫ NBlock = (lift t u ≫ torConcat) ≫ NιOver (Equiv.Perm.blockSum₂ σ τ)
+    lift (t ≫ NιOver σ) (u ≫ NιOver τ) ≫ NModel.tGN B i j =
+      (lift t u ≫ torConcat) ≫ NιOver (Equiv.Perm.blockSum₂ σ τ) := by
+  change lift (t ≫ NιOver σ) (u ≫ NιOver τ) ≫ NBlock =
+    (lift t u ≫ torConcat) ≫ NιOver (Equiv.Perm.blockSum₂ σ τ)
   rw [← lift_map, Category.assoc, Category.assoc, tensor_NBlock]
 
 /-- **The normalizer power commutes with the block maps.** -/
@@ -89,11 +91,13 @@ theorem tGN_NPow {i j : ℕ} (k : ℕ) (g : T ⟶ NOver B i) (h : T ⟶ NOver B 
   have hh' : (q' ≫ q) ≫ h ≫ NPow B j k = (u ≫ torPow B j k) ≫ NιOver τ := by
     rw [← Category.assoc, hh, Category.assoc, NιOver_NPow]; simp only [Category.assoc]
   have e1 : (q' ≫ q) ≫ (lift g h ≫ NModel.tGN B i j) ≫ NPow B (i + j) k =
-      (lift ((q' ≫ t) ≫ torPow B i k) (u ≫ torPow B j k) ≫ torConcat) ≫ NιOver (Equiv.Perm.blockSum₂ σ τ) := by
+      (lift ((q' ≫ t) ≫ torPow B i k) (u ≫ torPow B j k) ≫ torConcat) ≫
+        NιOver (Equiv.Perm.blockSum₂ σ τ) := by
     rw [← Category.assoc, ← Category.assoc, comp_lift, hg, hh, tGN_comp_gen, Category.assoc, NιOver_NPow,
       ← Category.assoc, torConcat_pow]
   have e2 : (q' ≫ q) ≫ lift (g ≫ NPow B i k) (h ≫ NPow B j k) ≫ NModel.tGN B i j =
-      (lift ((q' ≫ t) ≫ torPow B i k) (u ≫ torPow B j k) ≫ torConcat) ≫ NιOver (Equiv.Perm.blockSum₂ σ τ) := by
+      (lift ((q' ≫ t) ≫ torPow B i k) (u ≫ torPow B j k) ≫ torConcat) ≫
+        NιOver (Equiv.Perm.blockSum₂ σ τ) := by
     rw [← Category.assoc, comp_lift, hg', hh', tGN_comp_gen]
   have key := e1.trans e2.symm
   simpa only [Category.assoc] using key

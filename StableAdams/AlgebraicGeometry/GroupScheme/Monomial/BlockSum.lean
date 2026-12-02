@@ -60,7 +60,8 @@ lemma ι_NDec2 (p : Equiv.Perm (Fin i) × Equiv.Perm (Fin j)) :
 
 /-- Block concatenation `N_i ×_B N_j ⟶ N_{i+j}`, `((σ, t), (τ, u)) ↦ (σ ⊕ τ, t ++ u)`. -/
 noncomputable def NBlock : NOver B i ⊗ NOver B j ⟶ NOver B (i + j) :=
-  Over.homMk (inv NDec2 ≫ Sigma.desc fun p => (torConcat ≫ NιOver (Equiv.Perm.blockSum₂ p.1 p.2)).left) (by
+  Over.homMk (inv NDec2 ≫
+      Sigma.desc fun p => (torConcat ≫ NιOver (Equiv.Perm.blockSum₂ p.1 p.2)).left) (by
     rw [← cancel_epi NDec2]
     apply Sigma.hom_ext
     rintro ⟨σ, τ⟩

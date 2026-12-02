@@ -19,7 +19,8 @@ subset objects `φ(a_S)`, comparisons `φ(i_{S,T})`, components `φ(α_S)`; ever
   pointed map), `mayMapK_unit`, `rank_pushObj` (grades are preserved);
 * **`mayGammaMapK φ : mayGammaK P ⟶ mayGammaK Q`**, the map of Γ-categories, with `mayGammaMapK_id`,
   `mayGammaMapK_comp`;
-* **`maySingGammaMapK φ : maySingGamma P ⟶ maySingGamma Q`**, its whiskering by the pointed singular nerve, and **`gradedMapK φ : GradedHom (mayGradedK P)
+* **`maySingGammaMapK φ : maySingGamma P ⟶ maySingGamma Q`**, its whiskering by the pointed
+  singular nerve, and **`gradedMapK φ : GradedHom (mayGradedK P)
   (mayGradedK Q)`**, a map over `𝒩`; `maySingGammaMapK_id`, `maySingGammaMapK_comp`.
 -/
 
@@ -131,7 +132,8 @@ theorem mayMapK_comp (ψ : FixedSmashHom Q R) :
 
 /-! ### The induced map of Γ-spaces over `𝒩` -/
 
-/-- **May functoriality of the Γ-category**: the May internal functors `φ^𝒜` at every `𝐧`, natural in `𝐧`. -/
+/-- **May functoriality of the Γ-category**: the May internal functors `φ^𝒜` at every `𝐧`,
+natural in `𝐧`. -/
 def mayGammaMapK : mayGammaK P.toKPermCat ⟶ mayGammaK Q.toKPermCat where
   app n := ⟨mayMapK φ (Fin (n.n + 1)) 0, mayMapK_unit φ⟩
   naturality _ _ f := PtKArrowCat.Hom.ext (mayMapK_reindex φ f.toFun 0)
@@ -144,9 +146,11 @@ theorem mayGammaMapK_id : mayGammaMapK (FixedSmashHom.id P) = 𝟙 (mayGammaK P.
 
 theorem mayGammaMapK_comp (ψ : FixedSmashHom Q R) :
     mayGammaMapK (φ.comp ψ) = mayGammaMapK φ ≫ mayGammaMapK ψ :=
-  NatTrans.ext (funext fun n => PtKArrowCat.Hom.ext (mayMapK_comp φ ψ (A := Fin (n.n + 1)) (a₀ := 0)))
+  NatTrans.ext (funext fun n =>
+    PtKArrowCat.Hom.ext (mayMapK_comp φ ψ (A := Fin (n.n + 1)) (a₀ := 0)))
 
-/-- **May functoriality**: `B_sing 𝒜_P(𝐧) → B_sing 𝒜_Q(𝐧)`, natural in `𝐧`; the Γ-category map `mayGammaMapK φ`
+/-- **May functoriality**: `B_sing 𝒜_P(𝐧) → B_sing 𝒜_Q(𝐧)`, natural in `𝐧`; the Γ-category map
+`mayGammaMapK φ`
 whiskered by the pointed singular nerve. -/
 def maySingGammaMapK : maySingGamma P.toKPermCat ⟶ maySingGamma Q.toKPermCat where
   hom := Functor.whiskerRight (mayGammaMapK φ) ptSingFunctor

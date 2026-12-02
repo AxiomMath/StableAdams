@@ -57,7 +57,8 @@ lemma catFun_eq_append {α : Type*} (a : Fin (i + 1) → α) (b : Fin (j + 1) �
     rw [e, Fin.append_right]
 
 /-- The block map used for `τ` and `ε` is the block homomorphism `NBlock` on each component
-`(σ, τ)`, reindexed along `(i+1)+(j+1) = i+j+2`: the permutation is `Equiv.Perm.blockSum₂ σ τ` conjugated by
+`(σ, τ)`, reindexed along `(i+1)+(j+1) = i+j+2`: the permutation is `Equiv.Perm.blockSum₂ σ τ`
+conjugated by
 `finCongr`, and the torus part is `torConcat` with the same reindexing. -/
 theorem torCatPt_eq_torConcat {T : Over B} (a : T ⟶ TorOver B (i + 1)) (b : T ⟶ TorOver B (j + 1)) :
     torEquiv T (torCatPt a b) = torEquiv T (lift a b ≫ torConcat) ∘ (finCongr catIdx).symm := by

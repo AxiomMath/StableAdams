@@ -13,13 +13,16 @@ spaces are also weak Hausdorff: `ContArrowCat.toKArrowCat`, `ContPermCat.toKPerm
 The two constructions of May's singular-nerve Γ-space use the same formulas, so they agree
 definitionally, step by step:
 
-* the pointed singular nerves: `ptSingFunctor_eq` (`PtContArrowCat.toPtKArrowCat` forgets weak Hausdorffness);
-* the Γ-categories: `mayGammaOnGammaSkeleton_comp_toPtKArrowCat`, the continuous Γ-category pointed at the unit
+* the pointed singular nerves: `ptSingFunctor_eq` (`PtContArrowCat.toPtKArrowCat` forgets weak
+  Hausdorffness);
+* the Γ-categories: `mayGammaOnGammaSkeleton_comp_toPtKArrowCat`, the continuous Γ-category pointed
+  at the unit
   is `mayGammaK` of the underlying k-permutative category;
 * the composites: **`maySingFunctor_eq_kSpace`**, **`maySingGamma_eq_kSpace`**.
 -/
 
-open CategoryTheory StableAdams.SectionedFibrationClassification StableAdams.SectionedFibrationClassification.KBar
+open CategoryTheory StableAdams.SectionedFibrationClassification
+  StableAdams.SectionedFibrationClassification.KBar
 
 noncomputable section
 
@@ -63,7 +66,8 @@ def ContPermCat.toKPermCat (P : ContPermCat.{u}) : KPermCat.{u} where
   continuous_sym := P.continuous_sym
 
 /-- The singular nerve does not see the weak Hausdorff condition. -/
-theorem ContArrowCat.toKArrowCat_singNerve (C : ContArrowCat.{u}) : C.toKArrowCat.singNerve = C.singNerve :=
+theorem ContArrowCat.toKArrowCat_singNerve (C : ContArrowCat.{u}) :
+    C.toKArrowCat.singNerve = C.singNerve :=
   rfl
 
 end StableAdams.SectionedFibrationClassification
@@ -75,11 +79,14 @@ def PtContArrowCat.toPtKArrowCat : PtContArrowCat.{u} ⥤ MayGamma.PtKArrowCat.{
   obj A := ⟨A.cat.toKArrowCat, A.pt⟩
   map F := ⟨F.functor.toKArrowFunctor, F.map_pt⟩
 
-/-- **The two pointed singular nerves agree**: the continuous one is the k-space one after forgetting weak
+/-- **The two pointed singular nerves agree**: the continuous one is the k-space one after
+forgetting weak
 Hausdorffness. -/
-theorem ptSingFunctor_eq : ptSingFunctor.{u} = PtContArrowCat.toPtKArrowCat ⋙ MayGamma.ptSingFunctor := rfl
+theorem ptSingFunctor_eq :
+    ptSingFunctor.{u} = PtContArrowCat.toPtKArrowCat ⋙ MayGamma.ptSingFunctor := rfl
 
-/-- **The two Γ-categories agree**: May's continuous Γ-category, pointed at the unit object and with weak
+/-- **The two Γ-categories agree**: May's continuous Γ-category, pointed at the unit object and
+with weak
 Hausdorffness forgotten, is the k-native Γ-category of the underlying k-permutative category. -/
 theorem mayGammaOnGammaSkeleton_comp_toPtKArrowCat (P : ContPermCat.{u}) :
     mayGammaOnGammaSkeleton P ⋙ ContPermCat.toPtContArrowCat ⋙ PtContArrowCat.toPtKArrowCat =
@@ -89,7 +96,8 @@ theorem mayGammaOnGammaSkeleton_comp_toPtKArrowCat (P : ContPermCat.{u}) :
 theorem maySingFunctor_eq_kSpace (P : ContPermCat.{u}) :
     maySingFunctor P = MayGamma.maySingFunctor P.toKPermCat := rfl
 
-/-- **The two singular-nerve May Γ-spaces agree**: `maySingGamma P` is the k-native `maySingGamma` of the
+/-- **The two singular-nerve May Γ-spaces agree**: `maySingGamma P` is the k-native
+`maySingGamma` of the
 underlying k-permutative category. -/
 theorem maySingGamma_eq_kSpace (P : ContPermCat.{u}) :
     maySingGamma P = MayGamma.maySingGamma P.toKPermCat := rfl

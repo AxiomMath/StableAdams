@@ -47,7 +47,8 @@ def liftPerm (ρ : Equiv.Perm (Fin (n + 1))) : Equiv.Perm (Fin (n + 2)) where
     | succ c => simp
 
 theorem cP_lift (ρ : Equiv.Perm (Fin (n + 1))) (e : Fin (n + 2) → ℕ) :
-    cP (liftPerm ρ) e = Equiv.Perm.blockSum₂ (1 : Equiv.Perm (Fin (e 0 + 1))) (cP ρ (Fin.tail e)) := by
+    cP (liftPerm ρ) e =
+      Equiv.Perm.blockSum₂ (1 : Equiv.Perm (Fin (e 0 + 1))) (cP ρ (Fin.tail e)) := by
   ext1 k
   apply (cIdx (n + 1) e).injective
   rw [cP_apply, Equiv.apply_symm_apply]
@@ -55,7 +56,8 @@ theorem cP_lift (ρ : Equiv.Perm (Fin (n + 1))) (e : Fin (n + 2) → ℕ) :
     (motive := fun k : Fin (e 0 + 1 + (gradeN n (Fin.tail e) + 1)) =>
       relL (liftPerm ρ) e (cIdx (n + 1) (e ∘ liftPerm ρ)
         (Fin.cast (congrArg (· + 1) (gradeN_comp (liftPerm ρ) e).symm) k)) =
-      cIdx (n + 1) e (Equiv.Perm.blockSum₂ (1 : Equiv.Perm (Fin (e 0 + 1))) (cP ρ (Fin.tail e)) k)) (fun i => ?_) (fun j => ?_) k
+      cIdx (n + 1) e (Equiv.Perm.blockSum₂ (1 : Equiv.Perm (Fin (e 0 + 1))) (cP ρ (Fin.tail e)) k))
+      (fun i => ?_) (fun j => ?_) k
   · rw [Equiv.Perm.blockSum₂_castAdd, Equiv.Perm.coe_one, id_eq]
     have hc : (Fin.cast (congrArg (· + 1) (gradeN_comp (liftPerm ρ) e).symm)
         (Fin.castAdd (gradeN n (Fin.tail e) + 1) i) : Fin (gradeN (n + 1) (e ∘ liftPerm ρ) + 1)) =

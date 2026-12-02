@@ -29,7 +29,8 @@ structure ParAct (D : GradedTopData) where
   ρ : ∀ i, D.G i →* Equiv.Perm (Fin i)
   lc : ∀ i, IsLocallyConstant (ρ i)
   pt_fix : ∀ i (g : D.G i), D.act i (D.pt i) g = D.pt i
-  ρ_tG : ∀ i j (g : D.G i) (h : D.G j), ρ (i + j) (D.tG i j g h) = Equiv.Perm.blockSum₂ (ρ i g) (ρ j h)
+  ρ_tG : ∀ i j (g : D.G i) (h : D.G j),
+    ρ (i + j) (D.tG i j g h) = Equiv.Perm.blockSum₂ (ρ i g) (ρ j h)
 
 variable {D : GradedTopData} (A : ParAct D)
 

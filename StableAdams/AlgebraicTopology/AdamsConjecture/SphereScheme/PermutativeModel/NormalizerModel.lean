@@ -601,7 +601,8 @@ lemma tGN_comp (a b : ℕ) (σ : Equiv.Perm (Fin (a + 1))) (τ : Equiv.Perm (Fin
     (t : T ⟶ TorOver B (a + 1)) (u : T ⟶ TorOver B (b + 1)) :
     lift (t ≫ NιOver σ) (u ≫ NιOver τ) ≫ tGN B (a + 1) (b + 1) =
       (lift t u ≫ torConcat) ≫ NιOver (bp a b σ τ) := by
-  change lift (t ≫ NιOver σ) (u ≫ NιOver τ) ≫ NBlock = (lift t u ≫ torConcat) ≫ NιOver (Equiv.Perm.blockSum₂ σ τ)
+  change lift (t ≫ NιOver σ) (u ≫ NιOver τ) ≫ NBlock =
+    (lift t u ≫ torConcat) ≫ NιOver (Equiv.Perm.blockSum₂ σ τ)
   rw [← lift_map, Category.assoc, Category.assoc, tensor_NBlock]
 
 lemma tXpos_act_comp (a b : ℕ) (s : SimplexCategoryᵒᵖ) (σ : Equiv.Perm (Fin (a + 1)))
