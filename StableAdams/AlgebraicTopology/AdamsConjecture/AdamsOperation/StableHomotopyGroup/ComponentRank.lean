@@ -1,6 +1,7 @@
 module
 
 public import StableAdams.AlgebraicTopology.AdamsConjecture.StableJHomomorphism.SourceComparison
+public import StableAdams.AlgebraicTopology.AdamsConjecture.ClassicalJ.CompactifiedGLIntegralRank
 public import StableAdams.AlgebraicTopology.AdamsConjecture.AdamsOrbit.Generator.FractureModel
 public import StableAdams.AlgebraicTopology.Spectra.Sequential.StableLoopClass.HomotopyCategoryMap
 import Mathlib.CategoryTheory.EffectiveEpi.Comp
@@ -19,7 +20,7 @@ open StableAdams.ConnectiveComplexKTheory.GammaSpaceRigidSections StableAdams.Se
 noncomputable section
 namespace StableAdams.PLocalStableAdamsConjecture
 
-private abbrev rfRank (A : RigSObj.{1}) := Ho.map (zeroSpectrumIntegralRank (RF.obj A).X.zeroGraded)
+private abbrev rfRank (A : RigSObj.{1}) := reedyZeroSectionIntegralRank A
 
 private theorem gradedRank_natural {A B : GradedGamma.{1}} (f : GradedHom A B) :
     Ho.map (GammaSpace.nablaMap f.f) ≫ Ho.map (zeroSpectrumIntegralRank B) =
@@ -29,15 +30,6 @@ private theorem gradedRank_natural {A B : GradedGamma.{1}} (f : GradedHom A B) :
 private theorem reverse {C : Type*} [Category* C] {A B D : C} (e : A ≅ B)
     (f : A ⟶ D) (g : B ⟶ D) (h : e.hom ≫ g = f) : e.inv ≫ f = g := by
   rw [← h,Iso.inv_hom_id_assoc]
-
-/-- Every allowed zero-section comparison preserves the actual lifted integer grading. -/
-theorem IsZeroSectionZigzag.integralRank {A B : RigSObj.{1}} {e} (h : IsZeroSectionZigzag A B e) :
-    e.hom ≫ rfRank B = rfRank A := by
-  induction h with
-  | rel g hg => exact gradedRank_natural (zN (RF.map g))
-  | refl A => exact Category.id_comp _
-  | symm _ ih => exact reverse _ _ _ ih
-  | trans _ _ ih jk => exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) jk).trans ih)
 
 private theorem conjugate_over {C : Type*} [Category* C] {A B D : C} (s : A ≅ B)
     (a : A ⟶ A) (r : B ⟶ D) (t : A ⟶ D) (hs : s.hom ≫ r = t) (ha : a ≫ t = t) :

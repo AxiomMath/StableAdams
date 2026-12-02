@@ -17,6 +17,7 @@ public import StableAdams.AlgebraicTopology.AdamsConjecture.LocalizedBGL.ZeroSec
 import StableAdams.AlgebraicTopology.AdamsConjecture.ClassicalJ.CompactifiedGL
 import StableAdams.AlgebraicTopology.AdamsConjecture.FractureSquare.SectionedFibration.LocalizedBGL
 import StableAdams.AlgebraicTopology.AdamsConjecture.FractureSquare.SectionedFibration.ReedyReplacement
+import StableAdams.AlgebraicTopology.AdamsConjecture.CorrectedBar.RigidSections.CoordinateRestriction
 import StableAdams.Tactic.Extensions
 
 @[expose] public section
@@ -232,6 +233,87 @@ theorem rigidDiagram_frameJ_hc :
   rw [e]
   exact hc.comp (SSetW.isWeakEquivalence_of_isIso (inv m))
 
+open StableAdams.BlockQuotientDescent StableAdams.PrincipalizationUnitCorrection in
+/-- The rigid structure map of the inclusion of the zero support inserts basepoints. -/
+theorem vOf_Fmap_incl_zero (x : Principalization.Fobj (factors X J) (zeroRS 1)) :
+    vOf X J S (Principalization.Fmap (factors X J) (incl (zeroRS_le 1 S)) x) =
+      StableAdams.SectionedFibrationClassification.CBar.ptVS (selfEqFixedSmash X) (mayGrade J) S := by
+  funext s
+  obtain ⟨j, rfl⟩ := (crdSIdx S).surjective s
+  refine (vOf_apply X J S _ j).trans ?_
+  have hj : (j.1.succ : Fin 2) ∉ (incl (zeroRS_le 1 S)).supp :=
+    fun h => Fin.succ_ne_zero _ (Finset.mem_singleton.1 h)
+  rw [Principalization.coord_Fmap, dite_eq_right hj]
+  rfl
+
+open StableAdams.BlockQuotientDescent StableAdams.PrincipalizationUnitCorrection in
+/-- **The coefficient-forgetting classifier commutes with the inclusions of the zero section.** -/
+theorem frameJpm_incl :
+    (rigidDiagram (RF.obj A) X J).map (incl (zeroRS_le 1 S)) ≫ frameJpm A X J S =
+      frameJpm A X J (zeroRS 1) ≫
+        (rigMapE (selfEqFixedSmash X) (mayGrade J) (incl (zeroRS_le 1 S))).singNerveMap := by
+  unfold frameJpm
+  change (rigBarMap (RF.obj A) X J _).functor.singNerveMap ≫ _ = _
+  rw [← KBar.KArrowFunctor.singNerveMap_comp, ← KBar.KArrowFunctor.singNerveMap_comp,
+    ← KBar.KArrowFunctor.singNerveMap_comp, ← KBar.KArrowFunctor.singNerveMap_comp]
+  congr 1
+  have hob : ∀ o, ((rigBarMap (RF.obj A) X J (incl (zeroRS_le 1 S))).functor.comp
+      ((KB.kCoefForget (rigidAction (selfEqFixedSmash X) (mayGrade J) S) (coefToPt X J (RF.obj A))
+        (fun _ _ => rfl)).functor.comp (rigCoordF (selfEqFixedSmash X) (mayGrade J) S))).obMap o =
+      ((KB.kCoefForget (rigidAction (selfEqFixedSmash X) (mayGrade J) (zeroRS 1)) (coefToPt X J (RF.obj A))
+        (fun _ _ => rfl)).functor.comp ((rigCoordF (selfEqFixedSmash X) (mayGrade J) (zeroRS 1)).comp
+          (rigMapE (selfEqFixedSmash X) (mayGrade J) (incl (zeroRS_le 1 S))))).obMap o := by
+    intro o
+    apply Subtype.ext
+    apply StableAdams.SectionedFibrationClassification.InversePair.toSp_inj
+    dsimp only [KBar.KArrowFunctor.comp, rigMapE, ForwardMay.KSub.restrictF, rigCoordF,
+      ForwardMay.resetEnrK, Function.comp]
+    refine (ForwardMay.toSp_rigidObHomeo_symm S _).trans (Eq.trans ?_
+      (((InversePair.toSp_resetEnr _ _).trans (congrArg (InversePair.resetSp _)
+        (ForwardMay.toSp_rigidObHomeo_symm (zeroRS 1) _))).trans
+          (ForwardMay.resetSp_insert (zeroRS 1) _)).symm)
+    refine Prod.ext (funext fun t => ?_) rfl
+    refine (congrFun (congrArg (ForwardMay.insertPt S) (vOf_Fmap_incl_zero (X := X) (J := J) (S := S) _)) t).trans ?_
+    have ht : (t : Fin 2) ∉ (zeroRS 1).carrier := fun h => t.2 (Finset.mem_singleton.1 h)
+    simp only [ForwardMay.insertPt, StableAdams.SectionedFibrationClassification.CBar.ptVS, ht, dite_false]
+    split_ifs <;> rfl
+  refine KCK.KCorrK.functor_ext (funext hob) (funext fun m => ?_)
+  apply rigidK_mor_ext
+  · rw [KBar.KArrowFunctor.src_morMap, KBar.KArrowFunctor.src_morMap]
+    exact hob _
+  · let P := selfEqFixedSmash X
+    let mz := (KB.kCoefForget (β' := KBar.pointAction (InversePair.LabCoordT P (mayGrade J)))
+      (rigidAction P (mayGrade J) (zeroRS 1)) (coefToPt X J (RF.obj A)) (fun _ _ => rfl)).functor.morMap m
+    let mS := (KB.kCoefForget (β' := KBar.pointAction (InversePair.LabCoordT P (mayGrade J)))
+      (rigidAction P (mayGrade J) S) (coefToPt X J (RF.obj A)) (fun _ _ => rfl)).functor.morMap ((rigBarMap (RF.obj A) X J (incl (zeroRS_le 1 S))).functor.morMap m)
+    let c0 : ForwardMay.RigidMorCoord P (mayGrade J) (zeroRS 1) :=
+      ((show ForwardMay.RigidObCoord P (mayGrade J) (zeroRS 1) ×
+          (InversePair.LabCoordT P (mayGrade J) × PUnit.{2}) from mz).1,
+        (show ForwardMay.RigidObCoord P (mayGrade J) (zeroRS 1) ×
+          (InversePair.LabCoordT P (mayGrade J) × PUnit.{2}) from mz).2.1)
+    let cS : ForwardMay.RigidMorCoord P (mayGrade J) S :=
+      ((show ForwardMay.RigidObCoord P (mayGrade J) S ×
+          (InversePair.LabCoordT P (mayGrade J) × PUnit.{2}) from mS).1,
+        (show ForwardMay.RigidObCoord P (mayGrade J) S ×
+          (InversePair.LabCoordT P (mayGrade J) × PUnit.{2}) from mS).2.1)
+    have l1 := labels_resetEnrMor (P := P) (I := mayGrade J) (zeroRS 1)
+      ((ForwardMay.rigidMorHomeo₂ P (mayGrade J) (zeroRS 1)).symm c0).1
+    have l2 := congrArg (fun z =>
+      (show ForwardMay.RigidMorCoord P (mayGrade J) (zeroRS 1) from z).2)
+      ((ForwardMay.rigidMorHomeo₂ P (mayGrade J) (zeroRS 1)).apply_symm_apply c0)
+    have l3 := congrArg (fun z =>
+      (show ForwardMay.RigidMorCoord P (mayGrade J) S from z).2)
+      ((ForwardMay.rigidMorHomeo₂ P (mayGrade J) S).apply_symm_apply cS)
+    exact l3.trans (l1.trans l2).symm
+
+/-- **The classifier of the bar model commutes with the sections**, the inclusions of the zero
+support. -/
+theorem rigidDiagram_frameJ_section :
+    (rigidDiagram (RF.obj A) X J).map (incl (zeroRS_le 1 S)) ≫ frameJ A X J S =
+      frameJ A X J (zeroRS 1) ≫ ((mayRigSK (selfEqFixedSmash X)).sec 1 J).map (incl (zeroRS_le 1 S)) := by
+  rw [frameJ_eq, frameJ_eq, ← Category.assoc, frameJpm_incl, Category.assoc, Category.assoc]
+  exact congrArg (_ ≫ ·) ((rigHomW (selfEqFixedSmash X)).φ_natural 1 J (incl (zeroRS_le 1 S)))
+
 end BarClassifier
 
 /-! ## The unstable `J`, rank by rank -/
@@ -258,15 +340,21 @@ model `rigidDiagram (RF.obj CompactifiedGL) Sphere grade`, the diagram
    are weak equivalences on the total space and on the base.
 2. The bar evaluation `Bar ⟶ Sing |E ⇄ B|`, a map of sectioned diagrams, is a weak equivalence on the
    total space and on the base.
-3. The classifier `frameJ`, which forgets the principal coefficient `P`, maps `Bar` to the universal
-   sectioned fibration over the classifying space of self-equivalences of the `grade`-fold smash
-   power of the `p`-local 2-sphere, and the square formed with the two projections to the base is
-   homotopy cartesian. -/
+3. The classifier `frameJ`, which forgets the principal coefficient `P`, is a map of sectioned
+   diagrams from `Bar` to the universal sectioned fibration over the classifying space of
+   self-equivalences of the `grade`-fold smash power of the `p`-local 2-sphere: it commutes with the
+   sections (the inclusions of the zero support) as well as with the projections to the base, and
+   the square formed with the two projections is homotopy cartesian. -/
 def UnaryJClassifiesBorelBundle : Prop :=
   ∀ grade : Vec 1,
     SectionedDiagramZigzag (localizedBorelDiagram p grade) ((RF.obj CompactifiedGL).X.sec 1 grade) ∧
     (∀ support : RS 1,
       SSetW.IsWeakEquivalence ((rigidEvalNat (RF.obj CompactifiedGL) Sphere grade).app support)) ∧
+    (∀ support : RS 1,
+      (rigidDiagram (RF.obj CompactifiedGL) Sphere grade).map (incl (zeroRS_le 1 support)) ≫
+          frameJ CompactifiedGL Sphere grade support =
+        frameJ CompactifiedGL Sphere grade (zeroRS 1) ≫
+          ((mayRigSK (selfEqFixedSmash Sphere)).sec 1 grade).map (incl (zeroRS_le 1 support))) ∧
     ∀ support : RS 1,
       ∃ w : (rigidDiagram (RF.obj CompactifiedGL) Sphere grade).map (retr (zeroRS_le 1 support)) ≫
             frameJ CompactifiedGL Sphere grade (zeroRS 1) =
@@ -282,6 +370,7 @@ theorem unaryJClassifiesBorelBundle (q : ℕ) [Fact q.Prime] (hpq : p ≠ q) :
   ⟨localizedBorelDiagram_compactifiedGL p grade,
     fun support => rf_rigidEval_weak CompactifiedGL Sphere grade
       (isSectioned_reedyFibrant_compactifiedGL p q hpq) support,
+    fun support => rigidDiagram_frameJ_section CompactifiedGL Sphere grade support,
     fun support => ⟨rigidDiagram_frameJ_square CompactifiedGL Sphere grade support,
       rigidDiagram_frameJ_hc CompactifiedGL Sphere grade support⟩⟩
 

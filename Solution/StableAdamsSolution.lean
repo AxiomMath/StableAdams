@@ -79,11 +79,16 @@ theorem main :
   stableAdamsConjecture p q hpq
 
 include hpq in
-/-- The target of `J` and the operation `ψ^q` in `main` are the ones in the paper. -/
+/-- The target of `J`, its source `ku_(p)` and the operation `ψ^q` in `main` are the ones in the
+paper. -/
 theorem namedObjects :
     -- `J` is the classifier of the classical model followed by a comparison with the even Picard
     -- spectrum `pic^ev S_(p)`; that comparison is a stable equivalence.
     Spectrum.IsStableWeakEquivalence (EvenPicardSpectrum.MayRectification.rectifiedMayToEvenPicard p) ∧
+    -- `J` is read on `ku_(p)` through the comparison `kuIsoCompactifiedBGL p` of `ku_(p)` with the
+    -- spectrum of the classical model; it is an identification over `Hℤ`: it carries the integral
+    -- rank map of the classical model to the map `kuUnderlineToHZ p` of `ku_(p)` to `Hℤ`.
+    (kuIsoCompactifiedBGL p).hom ≫ reedyZeroSectionIntegralRank compactifiedBGL = kuUnderlineToHZ p ∧
     -- `ψ^q` acts on `π_{2n}(ku_(p)) ≅ ℤ_(p)` as multiplication by `q^n`, for every `n ≥ 0`.
     ∀ e : fractureKU ≅ compactifiedKU, IsZeroSectionZigzag fractureBGL compactifiedBGL e →
       ∀ n : ℕ, ∀ x : (kuLocalRankPullback p : Spectrum.{1}).stableHomotopyGroup (2 * (n : ℤ)),

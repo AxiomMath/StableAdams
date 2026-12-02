@@ -4,6 +4,7 @@ public import StableAdams.AlgebraicTopology.AdamsConjecture.StableJHomomorphism.
 public import StableAdams.AlgebraicTopology.AdamsConjecture.ClassicalJ.LocalizedBorelBundle
 public import StableAdams.AlgebraicTopology.AdamsConjecture.ZeroSpace.ClassicalJ
 public import StableAdams.AlgebraicTopology.AdamsConjecture.StableJHomomorphism.SourceComparison
+public import StableAdams.AlgebraicTopology.AdamsConjecture.ClassicalJ.CompactifiedGLIntegralRank
 public import StableAdams.AlgebraicTopology.AdamsConjecture.AdamsOrbit.Generator.ClosingEdge
 public import StableAdams.AlgebraicTopology.AdamsConjecture.StableJHomomorphism.PrimeUnit
 public import StableAdams.AlgebraicTopology.Picard.Even.UnitCoordinate.UnitVertexIsUnit
@@ -17,9 +18,10 @@ import StableAdams.Tactic.Extensions
 
 Kitchloo, Theorem 5.12. This file defines the stable map `stableJ` and states the theorem:
 `StableAdamsConjectureFor p q hpq` for fixed primes `p ≠ q`, and `StableAdamsConjecture` for all of
-them. `NamedObjectsFor p q` and `NamedObjects` state two properties of the objects named in the
-theorem: the target of `stableJ` is the even Picard spectrum, and `ψ^q` acts on `π_{2n}(ku_(p))` by
-`q^n`.
+them. `NamedObjectsFor p q` and `NamedObjects` state three properties of the objects named in the
+theorem: the target of `stableJ` is the even Picard spectrum, the comparison `kuIsoCompactifiedBGL p`
+of `ku_(p)` with the spectrum of `Bex` is compatible with the maps to `Hℤ`, and `ψ^q` acts on
+`π_{2n}(ku_(p))` by `q^n`.
 
 The statement has two models of `BGL^top_(p)(ℂ)`, as Theorem 5.10 of the paper does: the fracture
 model `Bfrac`, on which `ψ^q` acts, and `Bex`, the `p`-localization of the `Γ`-space with rigid
@@ -123,14 +125,19 @@ def StableAdamsConjectureFor : Prop :=
 def StableAdamsConjecture : Prop :=
   ∀ (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q), StableAdamsConjectureFor p q hpq
 
-/-- Two properties of the objects named in `StableAdamsConjectureFor`, for primes `p ≠ q`:
+/-- Three properties of the objects named in `StableAdamsConjectureFor`, for primes `p ≠ q`:
 1. (Kitchloo, proof of Theorem 5.12) the map `rectifiedMayToEvenPicard p`, from the spectrum of the
    rectified May `Γ`-space of the `p`-local 2-sphere to `evenPicardSpectrum p`, is a stable weak
    equivalence, so the target of `stableJ` is the even Picard spectrum;
-2. (Kitchloo, Remark 24) for every zigzag comparison `e`, `ψ^q` acts on `π_{2n}(ku_(p))` by `q^n` for
+2. (Kitchloo, Section 1, Example 3.13 and proof of Theorem 5.12) the source comparison
+   `kuIsoCompactifiedBGL p` is an identification over `Hℤ`: it carries the integral rank map
+   `reedyZeroSectionIntegralRank` of the spectrum of `Bex` to the map `kuUnderlineToHZ p` of
+   `ku_(p)` to `Hℤ`;
+3. (Kitchloo, Remark 24) for every zigzag comparison `e`, `ψ^q` acts on `π_{2n}(ku_(p))` by `q^n` for
    every `n ≥ 0`. -/
 def NamedObjectsFor : Prop :=
   Spectrum.IsStableWeakEquivalence (StableAdams.EvenPicardSpectrum.MayRectification.rectifiedMayToEvenPicard p) ∧
+  (kuIsoCompactifiedBGL p).hom ≫ reedyZeroSectionIntegralRank Bex = kuUnderlineToHZ p ∧
     ∀ e : Ho.obj ((reedyZeroSection Bfrac).nabla : Spectrum.{1}) ≅ Ho.obj ((reedyZeroSection Bex).nabla : Spectrum.{1}),
       IsZeroSectionZigzag Bfrac Bex e →
         ∀ n : ℕ, ∀ x : (kuLocalRankPullback p : Spectrum.{1}).stableHomotopyGroup (2 * (n : ℤ)),

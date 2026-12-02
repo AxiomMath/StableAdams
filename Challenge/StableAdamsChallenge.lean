@@ -14,7 +14,8 @@ the `ψ^q`-action on `ku_(p)`. Furthermore, `J_q` sends a generator of `π₁(ku
 `q ∈ ℤ_(p)^× = π₁(pic^ev S_(p))`.
 
 `StableAdams.main` states this theorem, with one clause for each part of it. `StableAdams.namedObjects`
-states two facts that calibrate the target of `J` and the operation `ψ^q` against those of the paper.
+states three facts that calibrate the target of `J`, its source `ku_(p)` and the operation `ψ^q`
+against those of the paper.
 `Solution/StableAdamsSolution.lean` proves both.
 
 The spectra and maps in the statement are constructed in this library, not in Mathlib. The end of this
@@ -91,11 +92,16 @@ theorem main :
   sorry
 
 include hpq in
-/-- The target of `J` and the operation `ψ^q` in `main` are the ones in the paper. -/
+/-- The target of `J`, its source `ku_(p)` and the operation `ψ^q` in `main` are the ones in the
+paper. -/
 theorem namedObjects :
     -- `J` is the classifier of the classical model followed by a comparison with the even Picard
     -- spectrum `pic^ev S_(p)`; that comparison is a stable equivalence.
     Spectrum.IsStableWeakEquivalence (EvenPicardSpectrum.MayRectification.rectifiedMayToEvenPicard p) ∧
+    -- `J` is read on `ku_(p)` through the comparison `kuIsoCompactifiedBGL p` of `ku_(p)` with the
+    -- spectrum of the classical model; it is an identification over `Hℤ`: it carries the integral
+    -- rank map of the classical model to the map `kuUnderlineToHZ p` of `ku_(p)` to `Hℤ`.
+    (kuIsoCompactifiedBGL p).hom ≫ reedyZeroSectionIntegralRank compactifiedBGL = kuUnderlineToHZ p ∧
     -- `ψ^q` acts on `π_{2n}(ku_(p)) ≅ ℤ_(p)` as multiplication by `q^n`, for every `n ≥ 0`.
     ∀ e : fractureKU ≅ compactifiedKU, IsZeroSectionZigzag fractureBGL compactifiedBGL e →
       ∀ n : ℕ, ∀ x : (kuLocalRankPullback p : Spectrum.{1}).stableHomotopyGroup (2 * (n : ℤ)),
@@ -195,8 +201,9 @@ in the namespace `StableAdams.PLocalStableAdamsConjecture`.
    the `p`-localized Borel construction of `GL_n(ℂ)` on the sphere `(ℂⁿ)⁺`, with its section at
    infinity (`localizedBorelDiagram`), by a zigzag of maps of sectioned diagrams that are weak
    equivalences on total spaces and on bases (`SectionedDiagramZigzag`); the bar evaluation is such a
-   map; and the square formed by the classifier and the two projections to the base is homotopy
-   cartesian.
+   map; the classifier is a map of sectioned diagrams to the universal sectioned fibration: its
+   squares with the sections and with the projections to the base commute; and the square formed by
+   the classifier and the two projections to the base is homotopy cartesian.
 3. `homotopyOrbitPiOneGenerator p q hpq` (`AdamsConjecture/AdamsOrbit/Generator/ClosingEdge.lean`) is
    the class of the closing loop at a rank-one vertex, in `π₁` of
    `homotopyOrbits (fractureAdamsOperation p q)`, the homotopy orbits defined above.
@@ -204,12 +211,27 @@ in the namespace `StableAdams.PLocalStableAdamsConjecture`.
    `π₁(pic S_(p))` as a unit of `ℤ_(p)`, and `primeLocalUnit p q hpq`
    (`AdamsConjecture/StableJHomomorphism/PrimeUnit.lean`) is `q` as a unit of `ℤ_(p)`.
 
-In `namedObjects`, `rectifiedMayToEvenPicard p`
+In the first part of `namedObjects`, `rectifiedMayToEvenPicard p`
 (`AdamsConjecture/PicardComparison/EvenDegree/StableLegs.lean`) is the right leg of the roof
 `mayToEvenPicardHo p`. Its source is the spectrum `mayApex p` of a rectification of the `Γ`-space of
 self-equivalences of smash powers of the `p`-local 2-sphere, and its target is `evenPicardSpectrum p`.
 The left leg of the roof, from `mayApex p` to the spectrum of that `Γ`-space, is a stable equivalence
 (`sphereMayOperatorBarToZeroSection_weak`), which the definition of `mayToEvenPicardHo p` uses.
+
+The second part of `namedObjects` constrains `kuIsoCompactifiedBGL p` to be an identification of
+spectra over `Hℤ`. In the paper, `ku_(p)` is defined as a pullback over `Hℤ` (Section 1), the
+spectra of the `Γ`-spaces of Theorem 3.12 lie over `∇(𝒩) = Hℤ` (Example 3.13), and the proof of
+Theorem 5.12 identifies the spectrum of `BGL^top_(p)(ℂ)` with `ku_(p)`:
+* `kuUnderlineToHZ p` (`AdamsConjecture/StableJHomomorphism/Defs.lean`) is the map of `ku_(p)` to
+  `Hℤ`: the projection of the homotopy pullback `kuLocalRankPullback p` to its `Hℤ` corner, a
+  fibrant replacement of `liftedIntegerGamma.nabla`, followed by the inverse of that replacement.
+  `liftedIntegerGamma` (`AdamsConjecture/StableJHomomorphism/IntegerGammaSpaceUniverseLift.lean`) is
+  the `Γ`-space of `ℤ`, and its spectrum is `Hℤ`.
+* `reedyZeroSectionIntegralRank B` (`AdamsConjecture/ClassicalJ/CompactifiedGLIntegralRank.lean`) is
+  the integral rank map of the spectrum of `reedyZeroSection B` to `Hℤ`: Segal's spectrum of the
+  grading of that `Γ`-space over `𝒩`, followed by `𝒩 ⟶ ℤ` (`zeroSpectrumIntegralRank`,
+  `AdamsConjecture/LocalizedBGL/ZeroSection/IntegralRank.lean`). It is defined from `B` alone, and
+  every comparison `IsZeroSectionZigzag A B e` commutes with it (`IsZeroSectionZigzag.integralRank`).
 
 ## What the statement does and does not assert
 
@@ -222,18 +244,21 @@ The left leg of the roof, from `mayApex p` to the spectrum of that `Γ`-space, i
   under every comparison, by naturality of the classifier (`fractureToKuIso_hom_stableJ`).
 * The source `ku_(p)` enters through `kuIsoCompactifiedBGL p`, an explicit composite of isomorphisms
   induced by maps of `Γ`-spaces and by the comparison with the rank pullback. It cancels in every
-  clause, so the statement concerns the spectrum of the classical model. No clause constrains this
-  isomorphism; that it is the natural comparison rests on its construction. `ku_(p)` also enters
-  through its homotopy groups in `namedObjects`.
+  clause of `main`, so `main` concerns the spectrum of the classical model. The second part of
+  `namedObjects` constrains this isomorphism: it is compatible with the maps to `Hℤ`, the rank map
+  `kuUnderlineToHZ p` of `ku_(p)` and the integral rank map `reedyZeroSectionIntegralRank` of the
+  classical model, so it is an identification of spectra over `Hℤ`, as in the paper. It is
+  not otherwise pinned down; that it is the natural comparison beyond this rests on its
+  construction. `ku_(p)` also enters through its homotopy groups in `namedObjects`.
 * Clause 1 expresses that `J` lifts the classical `J : ℤ × BU_(p) → Pic^ev S_(p)`, rank by rank as
   in the proof of the theorem.
   * Part (a): on the rank `n` base, `Ω^∞ J` is the classifying map of the rank `n` fibration. It is
     stated on the rank `n` component of the `Γ`-space of the classical model itself; the bar model
     enters only through `rankBarBaseIso`.
   * Part (b): that fibration is the `p`-localized Borel sphere bundle with its section. The
-    comparison is asserted to exist; the statement does not name it. The homotopy cartesian square is
-    the one over the projections; compatibility of the bar classifier with the sections is not
-    stated.
+    comparison is asserted to exist; the statement does not name it. The bar classifier is stated to
+    commute strictly with the sections and with the projections; the homotopy cartesian square is
+    the one over the projections.
   * The paper then identifies `Ω^∞ ku_(p)` with `ℤ × BU_(p)` as the group completion of the
     classifying spaces of all ranks; that identification is not part of the statement.
 * In clause 2, invariance follows from the factorization (`homotopyOrbitInclusionOfIso_adams`), and
@@ -251,7 +276,7 @@ The left leg of the roof, from `mayApex p` to the spectrum of that `Γ`-space, i
   `homotopyOrbitPiOneGenerator` as a generator, and `J_q` sends that class to `q`. The coordinate
   `picardPiOneUnitCoordinate` fixes one of the two natural identifications of `π₁(pic^ev S_(p))` with
   `ℤ_(p)^×`, which differ by inversion; the paper does not specify one.
-* The second part of `namedObjects` holds for conjugation of `fractureAdamsOperation p q` by any
+* The third part of `namedObjects` holds for conjugation of `fractureAdamsOperation p q` by any
   isomorphism, so it calibrates `ψ^q` on homotopy groups; it does not by itself determine the map.
   Since `π_{2n}(ku_(p)) ≅ ℤ_(p)` for `n ≥ 1`, it is not vacuous, and `ψ^q` is not the identity
   (`adamsOperation_ne_id`).
