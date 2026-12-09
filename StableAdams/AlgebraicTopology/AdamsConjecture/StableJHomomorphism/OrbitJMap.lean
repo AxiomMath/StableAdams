@@ -1,0 +1,27 @@
+module
+
+public import StableAdams.AlgebraicTopology.AdamsConjecture.AdamsOrbit.Classifier
+public import StableAdams.AlgebraicTopology.AdamsConjecture.StableJHomomorphism.PicardComparison
+import StableAdams.Tactic.Extensions
+
+@[expose] public section
+
+open CategoryTheory Simplicial Opposite
+open StableAdams.GammaSpaceHomotopyTheory StableAdams.GammaSpaceHomotopyTheory.Spectrum StableAdams.GammaSpaceHomotopyTheory.PtSSet StableAdams.GammaSpaceHomotopyTheory.RealizationPiZero
+open StableAdams.SectionedFibrationClassification StableAdams.PicardFundamentalGroup StableAdams.PicardGammaSpace StableAdams.MappingTorusLoopClass
+open StableAdams.GammaSpaceHomotopyTheory.SegalSpectrification StableAdams.GammaSpaceHomotopyTheory.GammaSpaceConnectedCover
+open StableAdams.EtaleHomotopyType.Straighten StableAdams.EtaleHomotopyType StableAdams.EtaleHomotopyType.RigidNerveEtaleComparison StableAdams.ArithmeticFractureSquare.ModP.Et
+open StableAdams.AlgebraicPermutativeCategories StableAdams.ArithmeticFractureSquare.PointNerve
+open StableAdams.ArithmeticFractureSquare.RigidReedyU StableAdams.ArithmeticFractureSquare.ClassicalAdams.RankOneFractureMappingTorus
+open StableAdams.SequentialDerivedCoequalizer StableAdams.SectionedFibrationClassification.CBar
+
+noncomputable section
+
+namespace StableAdams.PLocalStableAdamsConjecture
+
+variable (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
+
+def homotopyOrbitJ :=
+  homotopyOrbitMayClassifier p q hpq ≫ mayToEvenPicardHo p
+
+end StableAdams.PLocalStableAdamsConjecture

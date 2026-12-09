@@ -1,0 +1,13 @@
+{
+  "challenge_module": "StableAdamsChallenge",
+  "solution_module": "StableAdamsSolution",
+  "theorem_names": [
+    "StableAdams.main",
+    "StableAdams.namedObjects"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
